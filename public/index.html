@@ -718,6 +718,8 @@ body.is-login main{background:radial-gradient(900px 360px at 50% -80px,#DCE8F8 0
 .login-mark svg{width:34px;height:34px}
 main .login h2{border:0;padding:0;margin:0 0 6px;font-size:22px;font-weight:900}
 .login .login-co{color:var(--muted);margin:0 0 18px}
+.login-help{text-align:left;font-size:12.5px;color:var(--muted);background:#F4F7FB;border-radius:10px;padding:12px 14px;margin:0 0 18px;line-height:1.7}
+.login-help b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
 .login p.small{text-align:left}
 .login #gLogin{border-radius:12px}
 .login input{border-radius:10px;padding:11px 13px}
@@ -2151,8 +2153,13 @@ function bindSetup(){
   const mf=$('suMf'); if(mf) mf.onclick=async()=>{
     try{ if(!SU.mf){ const k=$('suMfKey').value.trim(), o=$('suMfOff').value.trim(); if(!k||!o) return fail('APIキーと事業者コードを貼ってください'); await tokenPut('mf_api_key',k); await tokenPut('mf_office_code',o); SU.mf=true; }
       mf.disabled=true; mf.textContent='読み込んでいます…（数分かかることがあります）';
-      const r=await fetch('/api/sync?kind=mf&past=1',{method:'POST'}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||'読み込めませんでした');
-      const js=await selAll('mf_journals','date,remarks,data','date'); SU.learn=learnFrom(journalLinesFromMf(js)); SU.step=3; SU.msg=''; render(); }catch(e){ fail(e.message); } };
+      const lines=[]; let got=0;
+      for(const period of [2,1,0]){ for(let page=1;;page++){
+        mf.textContent=`読み込んでいます…（${['今期','前期','前々期'][period]}・${lines.length.toLocaleString()}行）`;
+        const r=await fetch(`/api/sync?kind=mf&period=${period}&page=${page}`,{method:'POST'}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||'読み込めませんでした');
+        if(j.skip) break; got++; lines.push(...(j.lines||[])); if(page>=(j.total||1)) break; } }
+      if(!got) throw new Error('マネーフォワードに、読み込める会計期間がありませんでした');
+      SU.learn=learnFrom(lines); SU.step=3; SU.msg=''; render(); }catch(e){ fail(e.message); } };
   const cv=$('suCsv'); if(cv) cv.onchange=async e=>{ const fs=[...e.target.files]; e.target.value=''; if(!fs.length) return;
     try{ let lines=[]; for(const f of fs){ if(f.size>30*1024*1024) throw new Error(f.name+' は大きすぎます（30MBまで）'); lines=lines.concat(journalLinesFromCsv(csvRows(await readText(f)))); }
       if(!lines.length) throw new Error('仕訳が1行も見つかりませんでした'); SU.learn=learnFrom(lines); SU.step=3; SU.msg=''; render(); }catch(err){ fail(err.message); } };
@@ -2255,19 +2262,11 @@ function showLogin(msg){
   document.getElementById('nav').innerHTML=''; document.getElementById('svcChips').innerHTML='';
   document.body.classList.add('is-login');
   document.getElementById('main').innerHTML=`<div class="login"><div class="login-mark">${document.querySelector('.brand .logo').innerHTML}</div><h2>経理ノートにログイン</h2>
-    <p class="login-co">${D.company?`<b>${esc(D.company)}</b>の経理ノートです。`:'経理ノートを使うには、ログインしてください。'}</p>
-    <p class="small">登録したメールアドレスを入れると、ログイン用のリンクが届きます。届いたリンクを押すとログインできます（スマホ・パソコンどちらのブラウザで開いても大丈夫です）。</p>
-    <button class="btn primary" id="gLogin" style="width:100%;padding:14px;font-size:16px;margin:6px 0 16px">Googleでログインする</button>
-    <p class="small" style="margin:0 0 6px">Googleが使えないときは、メールでログイン用のリンクを受け取れます。</p>
-    <form id="lf"><input type="email" id="lmail" required placeholder="メールアドレス" autocomplete="email"><button class="btn" style="width:100%">ログイン用のリンクをメールで送る</button></form>
+    <p class="login-co">${D.company?`<b>${esc(D.company)}</b>の経理ノートです。`:'まだログインできていません。'}</p>
+    <div class="login-help"><b>この画面が出たときは</b>経理ノートは Cloudflare Access のログインを通って開きます。Access の設定（本番のアドレスを「すべての Traffic」で守る）が済んでいるか、入れたときの説明書（README）の「自分たちだけが開けるようにする」をご覧ください。</div>
+    <button class="su-go" style="width:100%;justify-content:center" onclick="location.reload()">開き直す</button>
     <p class="small" id="lmsg" style="color:var(--leaf)">${esc(msg||'')}</p>
 </div>`;
-  document.getElementById('gLogin').onclick=async()=>{ const {error}=await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin+'/', queryParams:{prompt:'select_account'}}}); if(error) document.getElementById('lmsg').textContent='Googleでのログインを始められませんでした：'+error.message; };
-  document.getElementById('lf').onsubmit=async e=>{ e.preventDefault(); const em=document.getElementById('lmail').value.trim();
-    const b=e.target.querySelector('button'); b.disabled=true;
-    const {error}=await sb.auth.signInWithOtp({email:em, options:{emailRedirectTo:location.origin+'/', shouldCreateUser:false}});
-    document.getElementById('lmsg').textContent = error ? (error.code==='otp_disabled' ? `${em} は${CFG.company()}の経理ノートに登録がありません。アドレスか、開いている経理ノートの会社を確かめてください。` : '送れませんでした：'+error.message) : `${em} にリンクを送りました。メールを開いてリンクを押してください。`;
-    b.disabled=false; };
 }
 async function start(){
   const r=await fetch('/api/me',{credentials:'same-origin'}).catch(()=>null);

@@ -1,4 +1,4 @@
-# 経理ノート（中小企業向け・無料）
+# 経理ノート（中小企業向け）
 
 領収書・請求書・通帳などの資料を置き、AIが読み取り、処理案の決裁と記録までをひとつにまとめる経理の道具です。
 御社の Cloudflare の中に入れて使います。データは御社の Cloudflare の中だけに置かれます。
@@ -6,13 +6,23 @@
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/gainerz-ueno/keiri-note-tool)
 
 ## 先にご用意いただくもの
-- Cloudflare のアカウント（無料）
+- Cloudflare のアカウント
 - GitHub のアカウント（無料。経理ノートのプログラムの写しが御社の GitHub に置かれます）
 - 経理ノートで使う AI の鍵（おすすめは Google の Gemini。Claude・ChatGPT の鍵でも動きます）
   - Gemini の鍵は https://aistudio.google.com/apikey で作れます。
 
+## 入れる前に Cloudflare で済ませること（必ず行ってください）
+済ませずに入れると、途中で止まります。
+1. Cloudflare に支払い方法（クレジットカードなど）を登録してください。
+2. Workers の有料プラン（Workers Paid、月5ドル）に切り替えてください。無料プランは1回の処理の計算時間が10ミリ秒までで、マネーフォワードからの取り込み・資料の読み取り・毎朝の自動取り込みが、この上限で止まります。
+   https://developers.cloudflare.com/workers/platform/pricing/
+3. R2（資料の置き場）を有効にしてください。月10GBまでは料金がかかりません。
+   https://developers.cloudflare.com/r2/get-started/
+4. Zero Trust（ログインの入口 Access）を始めてください。50人までは無料のプランで使えます。
+   https://developers.cloudflare.com/cloudflare-one/setup/
+
 ## かかる費用
-- Cloudflare：画面を見る・入力する・資料を置くだけなら、無料の範囲で使えます。マネーフォワードからの取り込みや資料の読み取りが多い場合は、Cloudflare の有料プラン（Workers Paid）が必要になることがあります。
+- Cloudflare：Workers の有料プラン 月5ドル（毎月1,000万回の呼び出しまで含まれます）。R2 は月10GBまで、Access は50人まで料金がかかりません。経理ノート自体の利用料はかかりません。
 - AI の鍵：使った分だけ、AI の会社の料金がかかります（チャットの月額プランとは別です）。
 
 ## 入れ方
@@ -28,7 +38,6 @@
 3. 「スコープ」で「すべての Traffic」を選んでください。
 4. 「認証ポリシー」で「Cloudflare アカウント」（Cloudflare のアカウントの人だけ）か、「メールドメイン」（御社のメールの人だけ）を選び、「Access を適用」を押してください。
 5. 経理ノートのアドレスを開き、Cloudflare Access のログイン画面が出れば守られています。
-- 50人までは無料で使えます。
 - 守った後、最初に経理ノートを開いた人が「全部できる人」になります。最初は必ず責任者の方が開いてください。
 
 ## はじめの設定
