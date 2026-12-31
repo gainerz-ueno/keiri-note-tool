@@ -74,7 +74,7 @@ export default async function handler(req, res) {
 
 // ---- 売上高の補助科目だけを付け替える（ほかの項目は一切変えない） ----
 const MF_API = 'https://api-accounting.moneyforward.com/api/v3';
-const SALES_SUBS = ['イベント関連', '食品関連'];
+// 売上高の補助科目は会社ごとに違うので決め打ちしない（マネーフォワードにある補助科目かは下で確かめる）
 let mfTok = null;
 async function mf(method, path, json) {
   if (!mfTok) mfTok = (await http('POST', 'https://api.biz.moneyforward.com/auth/exchange', { headers: { Authorization: 'Bearer ' + need('MF_API_KEY') } })).access_token;
@@ -109,7 +109,7 @@ const line = d => d && ({ value: d.value + (d.tax_value || 0), tax_value: d.tax_
   department_id: d.department_id, trade_partner_code: d.trade_partner_code, invoice_kind: d.invoice_kind });
 async function setSalesSub(body) {
   const id = String(body.id || ''), subName = String(body.sub || ''), dry = !!body.dry;
-  if (!/^[A-Za-z0-9%_\-=]{10,120}$/.test(id) || !SALES_SUBS.includes(subName)) throw new HttpError(400, 'bad input');
+  if (!/^[A-Za-z0-9%_\-=]{10,120}$/.test(id) || !subName || subName.length > 40) throw new HttpError(400, 'bad input');
   const { journal: j } = await mf('GET', `/journals/${id}`);
   let subId = null, accId = null, changed = 0;
   for (const b of j.branches) for (const side of ['debitor', 'creditor']) {
@@ -126,7 +126,7 @@ async function setSalesSub(body) {
     const nb = { remark: b.remark ?? null, debitor: line(b.debitor) ?? null, creditor: line(b.creditor) ?? null };
     for (const side of ['debitor', 'creditor']) {
       const d = b[side];
-      if (d && d.account_name === '売上高' && (d.sub_account_name == null || SALES_SUBS.includes(d.sub_account_name)) && d.sub_account_id !== subId) { nb[side].sub_account_id = subId; changed++; }
+      if (d && d.account_name === '売上高' && d.sub_account_id !== subId) { nb[side].sub_account_id = subId; changed++; }
     }
     return nb;
   });
