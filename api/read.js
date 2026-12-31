@@ -37,13 +37,17 @@ const AI = {
     });
     return { model: CHECK_MODEL, text: (a.content || []).map(c => c.text || '').join(''), usage: a.usage ? { in: a.usage.input_tokens, out: a.usage.output_tokens } : null };
   } },
-  // ChatGPT（OpenAI）は、公式の手引きで確かめた PDF の渡し方（Responses API の input_file）だけにする。写真は PDF にしてから上げてもらう
+  // ChatGPT（OpenAI）：PDF は Responses API の input_file、写真は input_image（data URL）で渡す
   openai: { label: 'ChatGPT（OpenAI）', token: 'openai', env: 'OPENAI_API_KEY', async read(key, ext, buf, prompt, name) {
-    if (ext !== 'pdf') throw new HttpError(400, 'ChatGPT で読み取れるのは PDF だけです（写真は PDF にして上げてください）');
+    const IMG = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
+    if (ext !== 'pdf' && !IMG[ext]) throw new HttpError(400, 'この種類のファイルは ChatGPT で読めません（PDF か、JPEG・PNG の写真にしてください）');
+    const part = ext === 'pdf'
+      ? { type: 'input_file', filename: String(name || 'document.pdf').slice(0, 100), file_data: 'data:application/pdf;base64,' + buf.toString('base64') }
+      : { type: 'input_image', image_url: `data:${IMG[ext]};base64,` + buf.toString('base64') };
     const r = await http('POST', 'https://api.openai.com/v1/responses', {
       headers: { Authorization: 'Bearer ' + key }, timeout: 100000,
       json: { model: OPENAI_MODEL, text: { format: { type: 'json_object' } },
-        input: [{ role: 'user', content: [{ type: 'input_file', filename: String(name || 'document.pdf').slice(0, 100), file_data: 'data:application/pdf;base64,' + buf.toString('base64') }, { type: 'input_text', text: prompt + '\nJSONだけを返してください。' }] }] },
+        input: [{ role: 'user', content: [part, { type: 'input_text', text: prompt + '\nJSONだけを返してください。' }] }] },
     });
     const text = typeof r.output_text === 'string' ? r.output_text : (r.output || []).flatMap(o => o.content || []).filter(c => c.type === 'output_text' || c.type === 'text').map(c => c.text).join('');
     return { model: OPENAI_MODEL, text, usage: r.usage ? { in: r.usage.input_tokens, out: r.usage.output_tokens } : null };
@@ -125,7 +129,7 @@ export default async function handler(req, res) {
       || (reading.currency && reading.currency !== 'JPY') || reading.amount_foreign != null
       || Number(reading.amount) >= 100000 || reading.flags.length > 0;
     reading.mode = mode;
-    reading.check = mode === 'auto' && needCheck ? await claudeCheck(ext, buf, reading) : null;
+    reading.check = mode === 'auto' && needCheck && provider !== 'claude' ? await claudeCheck(ext, buf, reading) : null;   // Claude で読んだものを Claude で確かめ直さない
     await sbPatch('files', `path=eq.${encodeURIComponent(path)}`, { reading });
     await logActivity('読み取り', { type: '資料を読み取り', path });
     send(res, 200, { path, reading });

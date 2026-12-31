@@ -1272,9 +1272,9 @@ function rdFlags(r, ctx) {
   const seen = new Set(); return F.filter(x => !seen.has(x.k + x.msg) && seen.add(x.k + x.msg));
 }
 
-const RDS={loaded:false, mode:'auto', hints:{}};
+const RDS={loaded:false, mode:'auto', hints:{}, check:false};   // check：Claude の鍵があり、確かめ役に使えるとき
 async function loadRds(){ const {data}=await sb.from('settings').select('key,value').in('key',['read_mode','read_hints']);
-  (data||[]).forEach(x=>{ if(x.key==='read_mode') RDS.mode=(x.value&&x.value.mode)==='self'?'self':'auto'; if(x.key==='read_hints') RDS.hints=x.value||{}; }); RDS.loaded=true; }
+  (data||[]).forEach(x=>{ if(x.key==='read_mode') RDS.mode=(x.value&&x.value.mode)==='self'?'self':'auto'; if(x.key==='read_hints') RDS.hints=x.value||{}; }); RDS.check = (D.ai_provider||'gemini')!=='claude' && await tokenSet('anthropic'); RDS.loaded=true; }
 function rdCtx(f){ const k=rdKey(f.reading.partner);
   const hist=k?readFiles().filter(g=>g!==f&&rdKey(g.reading.partner)===k&&(g.reading.currency||'JPY')==='JPY'&&g.reading.amount_foreign==null).map(g=>Number(g.reading.amount)):[];
   const hint=k&&RDS.hints[k]&&!(f.reading.hinted||[]).includes(k)?(RDS.hints[k].items||[]):[];
@@ -1292,7 +1292,11 @@ async function rdLearn(f, before, after){
 const rdDone=f=>!!(f.reading&&f.reading.checked)||fstat(f)!=='未処理';
 // 読み取り費用（Gemini 3.5 Flash-Lite：入力0.30ドル・出力2.50ドル／100万トークン、1ドル161円で計算）
 // 確かめ役の Claude Sonnet 5.5：入力2ドル・出力10ドル／100万トークン
-const RD_RATE=161, rdCost=r=>!r?0:((r.usage?((r.usage.in||0)*0.30+(r.usage.out||0)*2.50):0)+(r.check&&r.check.usage?((r.check.usage.in||0)*2+(r.check.usage.out||0)*10):0))/1e6*RD_RATE;
+// ChatGPT（GPT-6.2 Sol）：入力2ドル・出力10ドル／100万トークン（OpenAI 公式のモデルの頁）
+const RD_PRICE={'gemini-3.5-flash-lite':[0.30,2.50],'claude-sonnet-5-5':[2,10],'gpt-6.2-sol':[2,10]};
+const rdP=(u,m)=>{ if(!u) return 0; const p=RD_PRICE[m]||RD_PRICE['gemini-3.5-flash-lite']; return (u.in||0)*p[0]+(u.out||0)*p[1]; };
+const RD_RATE=161, rdCost=r=>!r?0:(rdP(r.usage,r.model)+(r.check?rdP(r.check.usage,'claude-sonnet-5-5'):0))/1e6*RD_RATE;
+const RD_NAME={gemini:'Gemini 3.5 Flash-Lite',claude:'Claude Sonnet 5.5',openai:'ChatGPT（GPT-6.2 Sol）'};
 const CK_LABEL={date:'日付',amount:'金額',tax:'消費税',partner:'相手先',regno:'登録番号'};
 let AKEY=null; async function loadAKey(){ try{ const r=await fetch('/api/token?name=anthropic',{headers:await authHdr()}); const j=await r.json(); AKEY=!!j.set; }catch(e){ AKEY=null; } }
 const yenS=n=>'約'+(n<1?n.toFixed(2)+'円':n<100?n.toFixed(1)+'円':Math.round(n).toLocaleString()+'円');
@@ -1343,8 +1347,8 @@ V.reading = () => {
       </div></section>`; }).join('');
   const tabs=['未確認','確認済み','すべて'].map(t=>`<button class="btn ${RD.filter===t?'primary':''}" data-rf="${t}">${t}（${t==='すべて'?all.length:all.filter(f=>t==='未確認'?!rdDone(f):rdDone(f)).length}）</button>`).join('');
   return `<h2>読み取りの確認</h2><p class="lead">アップした領収書・請求書から読み取った日付・金額・相手先を、元の資料と見比べます。合っていれば「確認済み」、違っていれば直して保存してください。マネーフォワードの仕訳と金額が合わないものは赤で出ます。</p>
-    ${(()=>{ const own=ME&&ME.role==='owner'; if(!RDS.loaded) return ''; return `<div class="rd-mode"><b>読み取りの進め方</b><span class="seg"><button data-rmode="auto" aria-pressed="${RDS.mode==='auto'}" ${own?'':'disabled'}>オート</button><button data-rmode="self" aria-pressed="${RDS.mode==='self'}" ${own?'':'disabled'}>セルフ</button></span><span class="small">${RDS.mode==='auto'?'オート：Gemini で読み、怪しいもの・読めなかった所・外貨・10万円以上は自動で Claude にも読ませます。':'セルフ：Gemini の読み取りで止めます。怪しいものは知らせを出すので、原本を見て、必要なときだけ「さらにスキャン」を押してください。'}</span></div>`; })()}
-    ${(()=>{ const c=rdCostSum(); return `<div class="rd-cost"><span>読み取りの費用</span><b>今月 ${c.mn}枚・${yenS(c.month)}</b>${c.n?`<span>1枚あたり ${yenS(c.total/c.n)}</span>`:''}<span>これまでの合計 ${c.n}枚・${yenS(c.total)}</span><span class="small">Gemini 3.5 Flash-Lite で読み、読めなかった所・外貨・10万円以上だけ Claude Sonnet 5.5 で確かめる。1ドル161円で計算</span></div>`; })()}
+    ${(()=>{ const own=ME&&ME.role==='owner'; if(!RDS.loaded) return ''; return `<div class="rd-mode"><b>読み取りの進め方</b>${RDS.check?`<span class="seg"><button data-rmode="auto" aria-pressed="${RDS.mode==='auto'}" ${own?'':'disabled'}>オート</button><button data-rmode="self" aria-pressed="${RDS.mode==='self'}" ${own?'':'disabled'}>セルフ</button></span>`:''}<span class="small">${!RDS.check?`${(AI_TILE[D.ai_provider||'gemini']||AI_TILE.gemini).n} で読みます。怪しい所は知らせを出すので、原本を見て確かめてください。Anthropic（Claude）の鍵も登録すると、怪しいものを Claude にも読ませて突き合わせられます。`:RDS.mode==='auto'?`オート：${(AI_TILE[D.ai_provider||'gemini']||AI_TILE.gemini).n} で読み、怪しいもの・読めなかった所・外貨・10万円以上は自動で Claude にも読ませます。`:`セルフ：${(AI_TILE[D.ai_provider||'gemini']||AI_TILE.gemini).n} の読み取りで止めます。怪しいものは知らせを出すので、原本を見て、必要なときだけ「さらにスキャン」を押してください。`}</span></div>`; })()}
+    ${(()=>{ const c=rdCostSum(); return `<div class="rd-cost"><span>読み取りの費用</span><b>今月 ${c.mn}枚・${yenS(c.month)}</b>${c.n?`<span>1枚あたり ${yenS(c.total/c.n)}</span>`:''}<span>これまでの合計 ${c.n}枚・${yenS(c.total)}</span><span class="small">${RD_NAME[D.ai_provider||'gemini']||RD_NAME.gemini} ${RDS.check?'で読み、読めなかった所・外貨・10万円以上だけ Claude Sonnet 5.5 で確かめます':'で読みます'}。1ドル161円で計算</span></div>`; })()}
     ${AKEY===false?`<div class="akey"><b>Claude の確かめを使うには、鍵の登録が要ります</b><span class="small">登録するまでは Gemini の読み取りだけで動きます。</span><div><input type="password" id="akIn" placeholder="sk-ant- で始まる鍵を貼り付け" autocomplete="off"><button class="btn primary" id="akGo">鍵を登録する</button></div></div>`:''}
     <div class="filters">${tabs}${unread.length?`<button class="btn" id="rdAll">まだ読み取っていない ${unread.length}件を読み取る</button>`:''}</div>
     ${rows||'<div class="empty-state">ここに出る資料はありません。</div>'}`;
@@ -1401,7 +1405,7 @@ async function rdvOpen(path){
       ${ck&&!ck.error?`<div class="small" style="margin:6px 0">${dif.length?`<span class="ck-ng">Claude と食い違い：${dif.map(k=>CK_LABEL[k]).join('・')}</span>`:'<span class="ck-ok">Claude の確認：一致</span>'}</div>`:''}
       ${fld('date','日付','date')}${fld('amount','金額（税込・円）')}${fld('tax','消費税（円）')}${fld('regno','登録番号')}${fld('partner','相手先')}${fld('title','内容')}
       <div class="small" style="margin-top:6px">${esc(r.kind||'')}${r.currency&&r.currency!=='JPY'?`・${esc(r.currency)} ${r.amount_foreign??''}`:''}</div>
-      <div class="rdv-act">${own?`<button class="btn" id="rdvSave">直した値を保存</button>${r.checked?'':`<button class="btn primary" id="rdvOk">合っているので確認済みにする</button>`}${!ck||ck.error?`<button class="btn" id="rdvScan">さらにスキャン（Claudeでも読む）</button><span class="small">原本を見ても迷うときに押してください。Claude でもう一度読み、違う所を赤で出します（1枚 約1.3円）。</span>`:''}`:''}<button class="btn rdv-close" id="rdvClose">閉じる</button></div></div></div>`;
+      <div class="rdv-act">${own?`<button class="btn" id="rdvSave">直した値を保存</button>${r.checked?'':`<button class="btn primary" id="rdvOk">合っているので確認済みにする</button>`}${RDS.check&&(!ck||ck.error)?`<button class="btn" id="rdvScan">さらにスキャン（Claudeでも読む）</button><span class="small">原本を見ても迷うときに押してください。Claude でもう一度読み、違う所を赤で出します（1枚 約1.3円）。</span>`:''}`:''}<button class="btn rdv-close" id="rdvClose">閉じる</button></div></div></div>`;
   if(!dlg.open) dlg.showModal();
   const scr=dlg.querySelector('#rdvScr');
   const apply=()=>{ dlg.querySelectorAll('#rdvScr img,#rdvScr canvas').forEach(e=>{ const w=Number(e.dataset.w)||1, h=Number(e.dataset.h)||1; const base=Math.min(1,(scr.clientWidth-40)/(RDV.rot%180?h:w));
@@ -1455,7 +1459,7 @@ async function loadMT(){
 async function ensureBills(){
   if(MT.ivTried) return; MT.ivTried=true;
   if(!LINK.st) await linkStatus();
-  if(!ME||ME.role!=='owner'||(svcSync('invoice')||{}).all) return;
+  if(!ME||ME.role!=='owner'||!SVCS().includes('invoice')||!svcOn('invoice')||(svcSync('invoice')||{}).all) return;   // つないでいないときは呼ばない
   MT.ivBusy=true; render();
   try{ await linkPost('/api/sync?kind=invoice'); await linkStatus(); MT.ivErr=''; }catch(e){ MT.ivErr=e.message||String(e); }
   MT.ivBusy=false; if(MT.jn) mtCalc(); render();
