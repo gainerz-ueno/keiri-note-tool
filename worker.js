@@ -59,14 +59,20 @@ async function accessEmail(env, req) {
   const aud = Array.isArray(body.aud) ? body.aud : [body.aud]
   if (!aud.includes(audWant) || (body.exp && body.exp < now)) return null
   if (body.iss !== `https://${team}.cloudflareaccess.com`) return null
-  if (learn) await env.DB.prepare("insert into settings (key, value) values ('access_pin', ?) on conflict(key) do nothing").bind(JSON.stringify({ team, aud: audWant })).run()
-  return String(body.email ?? '').toLowerCase() || null
+  const email = String(body.email ?? '').toLowerCase() || null
+  // 入口を覚えるのは、入れるときに決めた責任者（OWNER_EMAIL）本人がログインしたときだけ（ほかの人の Access から先に入られて乗っ取られるのを防ぐ）
+  if (learn) {
+    const owner = String(env.OWNER_EMAIL || '').trim().toLowerCase()
+    if (!owner || email !== owner) return null
+    await env.DB.prepare("insert into settings (key, value) values ('access_pin', ?) on conflict(key) do nothing").bind(JSON.stringify({ team, aud: audWant })).run()
+  }
+  return email
 }
 
 const json = (status, obj) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } })
 
 // 社員の権限（members）を先に見る。無効にした人は通さない。members に無い人は前からの app_users（owner／viewer）の権限
-async function member(env, email) {
+async function member(env, email) {   // env.OWNER_EMAIL：入れるときに決める責任者のメールアドレス
   if (!email) throw new HttpError(401, 'ログインが必要です')
   // members の表がまだ無い D1（表を足す前）でも、前からの app_users で通す
   const m = await env.DB.prepare('select email, role, name, active from members where email = ?').bind(email).first().catch(() => null)
@@ -78,7 +84,7 @@ async function member(env, email) {
   if (!r) {
     // 入れたばかりで誰も登録されていなければ、最初にログインした人を「全部できる人」にする（入口の Access を通った人だけがここに来る）
     const cnt = await env.DB.prepare('select (select count(*) from members) + (select count(*) from app_users) as n').first().catch(() => null)
-    if (cnt && Number(cnt.n) === 0) {
+    if (cnt && Number(cnt.n) === 0 && email === String(env.OWNER_EMAIL || '').trim().toLowerCase()) {   // 最初の責任者は、入れるときに決めたメールアドレスの人だけ
       await env.DB.prepare("insert into members (email, role, name, active) values (?, 'owner', '', 1)").bind(email).run()
       return { email, role: 'owner', name: '' }
     }

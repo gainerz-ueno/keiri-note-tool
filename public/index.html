@@ -2267,7 +2267,7 @@ function showLogin(msg){
   document.body.classList.add('is-login');
   document.getElementById('main').innerHTML=`<div class="login"><div class="login-mark">${document.querySelector('.brand .logo').innerHTML}</div><h2>経理ノートにログイン</h2>
     <p class="login-co">${D.company?`<b>${esc(D.company)}</b>の経理ノートです。`:'まだログインできていません。'}</p>
-    <div class="login-help"><b>この画面が出たときは</b>経理ノートは Cloudflare Access のログインを通って開きます。Access の設定（本番のアドレスを「すべての Traffic」で守る）が済んでいるか、入れたときの説明書（README）の「自分たちだけが開けるようにする」をご覧ください。</div>
+    <div class="login-help"><b>この画面が出たときは</b>経理ノートは Cloudflare Access のログインを通って開きます。Access の設定（本番のアドレスを「すべての Traffic」で守る）が済んでいるか、最初は入れるときに OWNER_EMAIL に入れた責任者のメールアドレスでログインしているかを確かめてください。説明書（README）の「自分たちだけが開けるようにする」もご覧ください。</div>
     <button class="su-go" style="width:100%;justify-content:center" onclick="location.reload()">開き直す</button>
     <p class="small" id="lmsg" style="color:var(--leaf)">${esc(msg||'')}</p>
 </div>`;
