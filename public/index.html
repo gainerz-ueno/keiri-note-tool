@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="経理ノート">
 <meta name="theme-color" content="#1E5AA8">
-<title>コントロールパネル（経理ノート）</title>
+<title>経理ノート</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#EEF3F9; --sheet:#FBFBFC; --ink:#1B2532; --muted:#5D6977; --faint:#8A95A1;
@@ -591,11 +591,141 @@ main{padding-left:max(24px,calc((100% - 1600px) / 2));padding-right:max(24px,cal
 .setup-f .row label{flex:0 1 220px}
 .setup-f label.inl{display:inline-flex;align-items:center;gap:6px;font-weight:400;flex:0 0 auto}
 .setup-f .go{padding:12px 22px;font-size:16px}
+
+/* ===== 配布版の仕上げ（2026-12-31）：ブランド・入力欄・はじめの設定・ログイン ===== */
+:root{--mincho:"Zen Kaku Gothic New","BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif;--r:10px;--shadow:0 1px 2px rgba(16,40,80,.06),0 4px 16px rgba(16,40,80,.06)}
+body{-webkit-font-smoothing:antialiased}
+main h2,.brand h1,h3,.kpi .kv,.tile b,.card-h b{letter-spacing:.02em}
+/* ヘッダー */
+.top{background:linear-gradient(115deg,#0F2F5C 0%,#1A4F96 55%,#2368BD 100%)}
+.brand h1{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px!important;letter-spacing:.04em!important}
+.brand h1 .h1sub{font-size:inherit!important;margin:0;letter-spacing:inherit}
+.brand .logo{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.brand .logo svg{width:24px;height:24px}
+.brand p{font-size:12.5px;margin-top:2px!important}
+.brand p:empty{display:none}
+/* 入力欄・ボタン */
+select,input[type=search],input[type=text],input[type=email],input[type=password],input[type=date],textarea{border-radius:8px;border-color:#C9D5E4;transition:border-color .12s,box-shadow .12s}
+select:focus,input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[type=date]:focus,textarea:focus{outline:none;border-color:var(--leaf);box-shadow:0 0 0 3px rgba(30,90,168,.16)}
+.btn{border-radius:8px}
+.btn.primary{box-shadow:0 1px 2px rgba(16,40,80,.2)}
+/* はじめの設定：メニュー・検索を隠して、真ん中に1本で */
+body.is-setup nav,body.is-setup .statusbar,body.is-setup .search,body.is-setup #btnExport{display:none!important}
+body.is-setup .wrap{grid-template-columns:1fr;min-height:calc(100vh - 64px)}
+body.is-setup main{background:radial-gradient(1200px 400px at 50% -120px,#DCE8F8 0%,rgba(220,232,248,0) 70%),#F4F7FB;padding:36px 20px 80px!important}
+.su{max-width:860px;margin:0 auto}
+.su-hero{text-align:center;margin:0 0 26px}
+.su-kicker{display:inline-block;margin:0 0 10px;padding:3px 12px;border-radius:999px;background:#fff;color:var(--leaf);font-size:12px;font-weight:700;box-shadow:var(--shadow)}
+main .su-hero h2{border:0;padding:0;margin:0 0 8px;font-size:30px;font-weight:900;letter-spacing:.04em}
+.su-hero > p:last-child{margin:0 auto;max-width:640px;color:var(--muted);font-size:14px}
+.su-steps{list-style:none;margin:0 0 22px;padding:14px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#fff;border-radius:14px;box-shadow:var(--shadow)}
+.su-steps li{display:flex;align-items:center;gap:10px;position:relative;color:var(--faint)}
+.su-steps li:not(:last-child)::after{content:"";flex:1;height:2px;background:#E1E8F1;border-radius:2px;margin-left:4px}
+.su-steps li.done:not(:last-child)::after{background:#22B573}
+.su-n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:#EEF2F7;color:var(--faint)}
+.su-n svg{width:16px;height:16px}
+.su-steps li.now .su-n{background:var(--leaf);color:#fff;box-shadow:0 0 0 4px rgba(30,90,168,.16)}
+.su-steps li.done .su-n{background:#22B573;color:#fff}
+.su-t{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.su-t b{font-size:13.5px;white-space:nowrap}
+.su-t small{font-size:11px;white-space:nowrap}
+.su-steps li.now{color:var(--ink)}.su-steps li.done{color:var(--muted)}
+.su-card{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:22px 24px;margin:0 0 16px;border:1px solid #E6ECF4}
+.su-sec{display:flex;gap:14px;align-items:flex-start;margin:0 0 16px}
+.su-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#E8F0FB;color:var(--leaf)}
+.su-ic.ok{background:#E3F6EC;color:#1E9E55}
+.su-ic svg{width:22px;height:22px}
+main .su-sec h3{background:none!important;color:var(--ink)!important;border:0!important;padding:0!important;margin:2px 0 2px!important;font-size:18px!important;font-weight:900;border-radius:0!important}
+.su-sec p{margin:0;color:var(--muted);font-size:13px}
+.su-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.su-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.su-f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 4px}
+.su-f small{font-weight:400;color:var(--faint);font-size:11.5px;margin-top:-4px}
+.su-f input,.su-f select,.su-f textarea{width:100%;font-size:15px!important;font-weight:400;padding:11px 13px!important;background:#FBFCFE;border:1px solid #C9D5E4;color:var(--ink)}
+.su-f input,.su-f select{height:48px}
+.su-f .bad{border-color:#D2402E!important;box-shadow:0 0 0 3px rgba(210,64,46,.15)!important;background:#FFF8F6}
+.su-f textarea{min-height:96px;resize:vertical}
+.su-tag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:#E3F6EC;color:#1E7A45;font-size:11px;line-height:20px}
+.su-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.su-tiles.four{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.su-tile{position:relative;display:flex;flex-direction:column;gap:3px;padding:14px 14px 13px;border:1.5px solid #D9E2EE;border-radius:12px;background:#FBFCFE;cursor:pointer;transition:border-color .12s,background .12s,box-shadow .12s}
+.su-tile:hover{border-color:#9DB8DC;background:#fff}
+.su-tile input{position:absolute;opacity:0;pointer-events:none}
+.su-tile b{font-size:15px;padding-right:26px;line-height:1.35}
+.su-tile small{font-size:11.5px;color:var(--muted);line-height:1.45}
+.su-chk{position:absolute;right:10px;top:12px;width:20px;height:20px;border-radius:50%;border:1.5px solid #C4D0E0;display:grid;place-items:center;color:transparent;background:#fff}
+.su-chk svg{width:12px;height:12px}
+.su-tile:has(input:checked){border-color:var(--leaf);background:#F2F7FE;box-shadow:0 0 0 3px rgba(30,90,168,.12)}
+.su-tile:has(input:checked) .su-chk{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.su-tile:has(input:focus-visible){outline:2px solid var(--leaf);outline-offset:2px}
+.su-note{display:flex;justify-content:space-between;align-items:center;gap:12px 18px;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:10px;background:#F4F7FB;font-size:12px;color:var(--muted)}
+.su-note span{flex:1 1 320px}
+.su-note a{display:inline-flex;align-items:center;gap:5px;color:var(--leaf);font-weight:700;text-decoration:none;white-space:nowrap}
+.su-note a svg{width:14px;height:14px}
+.su-note a:hover{text-decoration:underline}
+.su-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 0}
+.su-go{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:12px;padding:15px 26px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#1E5AA8,#2C77D2);box-shadow:0 6px 18px rgba(30,90,168,.3);transition:transform .12s,box-shadow .12s}
+.su-go svg{width:18px;height:18px}
+.su-go:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(30,90,168,.34)}
+.su-go:disabled{opacity:.6;transform:none;cursor:wait}
+.su-link{border:0;background:none;color:var(--muted);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;padding:8px 4px}
+.su-link:hover{color:var(--ink)}
+.su-mf p{margin:0 0 12px;font-size:14px}
+.su-mf .su-go{margin-top:6px}
+.su-or{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:12px;margin:18px 0}
+.su-or::before,.su-or::after{content:"";flex:1;height:1px;background:#E1E8F1}
+.su-drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:34px 20px;border:2px dashed #A9C1E2;border-radius:14px;background:linear-gradient(180deg,#F7FAFE,#EEF4FC);cursor:pointer;color:var(--leaf);transition:background .12s,border-color .12s}
+.su-drop:hover{border-color:var(--leaf);background:#E8F0FB}
+.su-drop svg{width:40px;height:40px}
+.su-drop b{font-size:17px;color:var(--ink)}
+.su-drop small{font-size:12.5px;color:var(--muted);max-width:520px}
+.su-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.su-stats div{padding:14px 16px;border-radius:12px;background:#F4F7FB;display:flex;flex-direction:column}
+.su-stats b{font-size:28px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--leaf)}
+.su-stats small{font-size:12px;color:var(--muted)}
+.su-rules{margin-top:14px;border:1px solid #E1E8F1;border-radius:10px;padding:10px 14px;background:#FBFCFE}
+.su-rules summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--leaf)}
+.su-rules ul{margin:10px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);max-height:260px;overflow:auto}
+.su-msg{margin:14px 0 0;padding:12px 16px;border-radius:10px;background:#FDECE9;color:#B4301F;font-weight:700;font-size:14px;border:1px solid #F5C7BF}
+.su-msg[hidden]{display:none}
+@media (max-width:760px){
+  body.is-setup main{padding:22px 14px 60px!important}
+  main .su-hero h2{font-size:23px}
+  .su-steps{grid-template-columns:1fr;gap:10px}
+  .su-steps li:not(:last-child)::after{display:none}
+  .su-steps li:not(.now) .su-t small{display:none}
+  .su-card{padding:18px 16px;border-radius:14px}
+  .su-grid,.su-grid.three,.su-tiles,.su-tiles.four,.su-stats{grid-template-columns:1fr}
+  .su-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.su-stats b{font-size:22px}
+  .su-foot{flex-direction:column-reverse;align-items:stretch}
+  .su-go{justify-content:center;width:100%}
+}
+@media (max-width:900px){
+  .top{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:10px 12px!important}
+  .top .brand{flex:1 1 auto;min-width:0;text-align:left}
+  .top .brand h1{justify-content:flex-start}
+  .top .tools{flex:none;margin:0!important}
+  .top .tools .btn{padding:6px 10px;font-size:12px}
+  .top .search{order:3;flex:1 1 100%;max-width:none}
+  .top .search input{padding:9px 12px 9px 36px;font-size:14px}
+}
+/* ログイン */
+body.is-login nav,body.is-login .statusbar,body.is-login .search,body.is-login #btnExport{display:none!important}
+body.is-login .wrap{grid-template-columns:1fr}
+body.is-login main{background:radial-gradient(900px 360px at 50% -80px,#DCE8F8 0%,rgba(220,232,248,0) 70%),#F4F7FB}
+.login{max-width:440px;margin:10vh auto;background:#fff;border:1px solid #E6ECF4;border-radius:18px;padding:34px 32px 28px;box-shadow:0 2px 4px rgba(16,40,80,.05),0 18px 40px rgba(16,40,80,.1);text-align:center}
+.login-mark{width:56px;height:56px;margin:0 auto 14px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#1A4F96,#2C77D2);box-shadow:0 6px 16px rgba(30,90,168,.3)}
+.login-mark svg{width:34px;height:34px}
+main .login h2{border:0;padding:0;margin:0 0 6px;font-size:22px;font-weight:900}
+.login .login-co{color:var(--muted);margin:0 0 18px}
+.login p.small{text-align:left}
+.login #gLogin{border-radius:12px}
+.login input{border-radius:10px;padding:11px 13px}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>コントロールパネル<span class="h1sub" id="h1sub">（経理ノート）</span></h1><div class="notesw" id="notesw" hidden><button id="swKeiri" aria-pressed="true">経理ノート</button><button id="swRoumu" aria-pressed="false">労務ノート</button></div><p id="sub"></p></div>
+  <div class="brand"><h1><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="4" fill="#fff"/><path d="M10 10h12M10 15h12M10 20h7" stroke="#1E5AA8" stroke-width="2.4" stroke-linecap="round"/><circle cx="22.5" cy="22.5" r="5.5" fill="#22B573"/><path d="M20 22.6l1.8 1.8 3.2-3.4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="h1sub" id="h1sub">経理ノート</span></h1><div class="notesw" id="notesw" hidden><button id="swKeiri" aria-pressed="true">経理ノート</button><button id="swRoumu" aria-pressed="false">労務ノート</button></div><p id="sub"></p></div>
   <label class="search" aria-label="検索">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input type="search" id="q" placeholder="処理・課題・資料をまとめて検索（例：アメックス、売掛金、1418）">
@@ -960,7 +1090,7 @@ V.home = () => {
 
 /* ---------- 連携の仕組み（トップに出す一覧） ---------- */
 const LINKS_ALL=[
- {k:'mf',name:'マネーフォワード会計',how:'APIキー（マネーフォワードの「API連携」で発行）と事業者コード',key:'サーバー（Cloudflare）の中だけ。画面やGitHubには出さない',when:'毎朝6時に自動。トップのボタンでもすぐ取り込める',can:'仕訳・試算表の読み取り。Claudeの窓口から仕訳の作成・修正、領収書や請求書の添付',cant:'仕訳の削除'},
+ {k:'mf',name:'マネーフォワード会計',how:'APIキー（マネーフォワードのアプリポータルで発行）と事業者コード',key:'サーバー（Cloudflare）の中だけ。画面やGitHubには出さない',when:'毎朝6時に自動。トップのボタンでもすぐ取り込める',can:'過去の仕訳と試算表を読み込み、AIが仕訳の癖を覚える',cant:'仕訳の削除'},
  {k:'invoice',name:'マネーフォワード クラウド請求書',how:'一度の許可（OAuth）。許可の鍵は自動で更新される',key:'サーバー（Cloudflare）の中だけ',when:'毎朝6時に自動（会計の取り込みのあと）',can:'出した請求書の読み取りと、入金との照合',cant:'請求書の作成・送信'},
  {k:'zoho',name:'Zoho Mail',how:'一度の許可（OAuth）。許可の鍵は自動で更新される',key:'サーバー（Cloudflare）の中だけ',when:'毎朝6時に自動。トップのボタンでもすぐ取り込める',can:'件名や添付に「請求書」「領収書」などがあるメールのPDFを、経理ノートに保存',cant:'メールの送信・削除'},
  {name:'読み取り（Gemini）',how:'Google の APIキー',key:'サーバー（Cloudflare）の中だけ',when:'資料をアップしたとき、1件ずつ',can:'領収書・請求書の日付・支払先・金額・登録番号を読む',cant:'仕訳を決めること（決裁は社長）',go:'reading'},
@@ -972,7 +1102,9 @@ const LINKS_ALL=[
 ];
 function linksHtml(){
   // ほかの会社は、つないでいる物（設定した会計ソフト）と読み取りだけを出す
-  const LINKS_INFO = IS_GZ() ? LINKS_ALL : LINKS_ALL.filter(x => x.k ? SVCS().includes(x.k) : /読み取り/.test(x.name));
+  const ai=AI_TILE[D.ai_provider||'gemini']||AI_TILE.gemini, aiK=AI_OPT[D.ai_provider||'gemini']||AI_OPT.gemini;
+  const READ={name:`資料の読み取り（${ai.n}）`,how:aiK.key.replace(/（.*）/,''),key:'サーバー（Cloudflare）の中だけ。画面には出さない',when:'資料を上げたとき、1件ずつ',can:'領収書・請求書の日付・支払先・金額・登録番号を読む',cant:'仕訳を決めること（決めるのは承認する人）',go:'reading'};
+  const LINKS_INFO = LINKS_ALL.filter(x => x.k && SVCS().includes(x.k)).concat([READ]);
   return `<details class="lk" open><summary><b>連携の仕組み</b><span class="small">外部サービスとどうつながっているか（${LINKS_INFO.length}つ）</span></summary><div class="lk-grid">${LINKS_INFO.map(x=>{ const led=x.k?`<span class="led ${svcOn(x.k)?'on':'off'}"><i></i>${svcOn(x.k)?'接続中':'未接続'}</span>`:'';
     return `<section class="lk-c"><div class="lk-h"><b>${esc(x.name)}</b>${led}</div><dl>
       <dt>つなぎ方</dt><dd>${esc(x.how)}</dd><dt>鍵の置き場</dt><dd>${esc(x.key)}</dd><dt>動くとき</dt><dd>${esc(x.when)}</dd><dt>できること</dt><dd>${esc(x.can)}</dd><dt>しないこと</dt><dd>${esc(x.cant)}</dd>
@@ -1807,13 +1939,14 @@ function bind(){
   const bm=document.getElementById('btnMf'); if(bm) bm.onclick=runMf; const bi=document.getElementById('btnIv'); if(bi) bi.onclick=runIv; const bz=document.getElementById('btnZo'); if(bz) bz.onclick=runZo; 
 }
 function render(){
-  document.getElementById('sub').textContent = D.company+'　最終更新 '+D.updatedAt;
+  document.getElementById('sub').textContent = [D.company, D.updatedAt?'最終更新 '+D.updatedAt:''].filter(Boolean).join('　');
   document.getElementById('svcChips').innerHTML = SVCS().map(k=>`<span class="conn ${svcOn(k)?'on':''}" title="最終取り込み：${ago((svcSync(k)||{}).at)}"><i style="${svcOn(k)?'':'background:var(--shu)'}"></i><span>${SVC[k]} ${svcOn(k)?'連携中':'未接続'}</span></span>`).join('');
   const c=document.getElementById('conn'); c.classList.toggle('on',LINK.ok); c.querySelector('span').textContent = ME?`${ME.email}${ME.role==='owner'?'':ME.role==='approver'?'（承認）':ME.role==='staff'?'（資料を上げるだけ）':'（閲覧のみ）'}・クラウドに保存中`:'';
   if(!ITEMS.length) return;
-  const sw=document.getElementById('notesw'); sw.hidden=!D.roumu; document.getElementById('h1sub').textContent=isRM()?'（労務ノート）':'（経理ノート）';
+  const sw=document.getElementById('notesw'); sw.hidden=!D.roumu; document.getElementById('h1sub').textContent=isRM()?'労務ノート':'経理ノート';
   document.getElementById('swKeiri').setAttribute('aria-pressed',String(!isRM())); document.getElementById('swRoumu').setAttribute('aria-pressed',String(isRM()));
   document.querySelector('header .search').style.visibility=isRM()?'hidden':''; document.getElementById('btnExport').hidden=isRM();
+  document.body.classList.toggle('is-setup', needSetup());
   if(needSetup()){ document.getElementById('nav').innerHTML=''; document.getElementById('main').innerHTML=V.setup(); bindSetup(); return; }
   renderNav(); document.getElementById('main').innerHTML = (Q.trim()?'':backBar()) + (Q.trim()? V.search : V[view])(); const bb=document.getElementById('btnBack'); if(bb) bb.onclick=()=>{ if(history.state&&history.state.v) history.back(); else go('home'); }; bind();
 }
@@ -1906,8 +2039,7 @@ document.getElementById('dirPicker').onchange=e=>{ const fs=[...e.target.files];
 
 /* ---------- 中小企業向けツール（2026-12-28）：初回設定・過去の仕訳から覚える・社員の権限 ---------- */
 const ROLE_NAME = {owner:'全部できる（owner）', approver:'処理案を承認する', staff:'資料を上げるだけ', viewer:'見るだけ'};
-// 会社名も setup_done も無い（＝新しく入れた）ときだけ出す。途中で会社名を保存しても、終わるまで出し続ける
-const needSetup = () => { if(!ME||ME.role!=='owner'||D.setup_done) return false; if(!D.company) SU.on=true; return !!SU.on; };
+const needSetup = () => !!(ME && ME.role==='owner' && !D.setup_done);   // 終わる（setup_done）まで、読み込み直しても出し続ける
 const SU = {step:1, soft:'', learn:null, msg:'', gemini:null, mf:null, ai:''};
 // 経理ノートの中のAI（はじめの設定で選ぶ）。おすすめは Gemini。鍵は API の鍵（月額のチャットのプランとは別）
 const AI_OPT = {gemini:{name:'Gemini（おすすめ）', token:'gemini', key:'Google AI Studio の APIキー'}, claude:{name:'Claude', token:'anthropic', key:'Anthropic の APIキー（sk-ant- で始まる）'}, openai:{name:'ChatGPT（OpenAI）', token:'openai', key:'OpenAI の APIキー（sk- で始まる）'}};
@@ -1958,42 +2090,63 @@ function learnFrom(lines){
     banks:cnt(bank).map(x=>x[0]).slice(0,30), cards:cnt(card).map(x=>x[0]).slice(0,30), loans:cnt(loan).map(x=>x[0]).slice(0,30),
     rules:rules.slice(0,80).map(r=>`「${r.k}」は 借方／貸方＝${r.top}（過去${r.n}件）`)};
 }
+const AI_KEYURL = {gemini:'https://aistudio.google.com/apikey', claude:'https://console.anthropic.com/settings/keys', openai:'https://platform.openai.com/api-keys'};
+const AI_TILE = {gemini:{n:'Gemini', d:'Google の AI ・ おすすめ'}, claude:{n:'Claude', d:'Anthropic の AI'}, openai:{n:'ChatGPT', d:'OpenAI の AI'}};
+const SOFT_TILE = {mf:'過去の仕訳をそのまま読み込めます', yayoi:'仕訳帳の CSV で読み込みます', freee:'仕訳帳の CSV で読み込みます', other:'仕訳帳の CSV で読み込みます'};
+const IC = {
+  co:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg>',
+  ai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+  soft:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h6"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>'
+};
 V.setup = () => {
   const fyOpt=[...Array(12)].map((_,i)=>`<option value="${i+1}" ${+D.fy_end_month===i+1?'selected':''}>${i+1}月</option>`).join('');
-  const L=SU.learn, soft=SU.soft||D.soft||'';
-  const step1=`<h3 class="pt">1. 会社のこと（ここだけ入れてください）</h3><div class="pbody setup-f">
-    <label>会社名<input type="text" id="suCo" maxlength="80" value="${esc(D.company||'')}" placeholder="例：株式会社〇〇" autocomplete="organization"></label>
-    <label>決算月<select id="suFy"><option value="">選んでください</option>${fyOpt}</select></label>
-    <div>経理ノートで使うAI</div><div class="row">${Object.entries(AI_OPT).map(([k,v])=>`<label class="inl"><input type="radio" name="suAi" value="${k}" ${(SU.ai||'gemini')===k?'checked':''}> ${v.name}</label>`).join('')}</div>
-    <label><span id="suKeyL">${esc(AI_OPT[SU.ai||'gemini'].key)}</span>${SU.gemini?'<span class="small">（登録済み。変えるときだけ貼ってください）</span>':''}<input type="password" id="suGem" autocomplete="off" spellcheck="false" placeholder="${SU.gemini?'登録済み':'ここに貼ってください'}"></label>
-    <p class="small">チャットの月額プランではなく、API の鍵が必要です。鍵はこの会社の Cloudflare の中にだけ保存し、画面には二度と出しません。</p>
-    <div>使っている会計ソフト</div><div class="row">${Object.entries(SOFT_NAME).map(([k,v])=>`<label class="inl"><input type="radio" name="suSoft" value="${k}" ${soft===k?'checked':''}> ${v}</label>`).join('')}</div>
-    <button class="btn primary go" id="suNext1">次へ（過去の仕訳を読み込む）</button></div>`;
-  const step2=`<h3 class="pt">2. 過去の仕訳を読み込む（AIが勘定科目・口座・仕訳の癖を覚えます）</h3><div class="pbody setup-f">
-    ${soft==='mf'?`<p>マネーフォワード クラウド会計から、過去3期分の仕訳を読み込みます。${SU.mf?'':'先に、マネーフォワードの「アプリポータル」で発行した APIキーと事業者コードを貼ってください。'}</p>
-      ${SU.mf?'':`<label>マネーフォワードの APIキー<input type="password" id="suMfKey" autocomplete="off" spellcheck="false"></label><label>事業者コード<input type="text" id="suMfOff" autocomplete="off" spellcheck="false"></label>`}
-      <button class="btn primary go" id="suMf">マネーフォワードから読み込む</button><p class="small">または、仕訳帳の CSV を書き出して、下から上げても読み込めます。</p>`:
-      `<p>${esc(SOFT_NAME[soft]||'会計ソフト')}から仕訳帳を CSV で書き出して、ここに上げてください${soft==='yayoi'?'（弥生の「仕訳日記帳」を、弥生の取り込み形式で書き出したもの）':''}。2〜3期分あるとよく覚えます。</p>`}
-    <label class="btn" style="display:inline-block">仕訳帳の CSV を選ぶ<input type="file" id="suCsv" accept=".csv,.txt" multiple hidden></label>
-    <div style="margin-top:12px"><button class="btn" id="suSkip">あとでやる（読み込まずに始める）</button></div></div>`;
-  const step3=L?`<h3 class="pt">3. AIが覚えた内容（直してから始められます）</h3><div class="pbody setup-f">
-    <p id="suSum">仕訳 ${L.n.toLocaleString()}行（${esc(L.from)}〜${esc(L.to)}）から覚えました。勘定科目 ${L.accounts.length}個・仕訳の癖 ${L.rules.length}件。</p>
-    <label>銀行口座（1行に1つ）<textarea id="suBank">${esc(L.banks.join('\n'))}</textarea></label>
-    <label>クレジットカード（1行に1つ）<textarea id="suCard">${esc(L.cards.join('\n'))}</textarea></label>
-    <label>借入先（1行に1つ）<textarea id="suLoan">${esc(L.loans.join('\n'))}</textarea></label>
-    <details><summary>仕訳の癖（決めごとの下書き ${L.rules.length}件）</summary><ul class="small">${L.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></details>
-    <label>処理案を承認する人の名前<input type="text" id="suBoss" maxlength="20" value="${esc(D.boss||ME.name||'')}" placeholder="例：山田"></label>
-    <button class="btn primary go" id="suDone">この内容で始める</button></div>`:'';
-  return `<h2>はじめの設定</h2><p class="lead">入れるのは会社名・決算月・AIの鍵・会計ソフトだけです。勘定科目や口座、仕訳の癖は、過去の仕訳からAIが覚えます。</p>
-    ${SU.step===1?step1:''}${SU.step===2?step2:''}${SU.step===3?step3:''}
-    <p id="suMsg" role="alert" style="color:var(--shu)">${esc(SU.msg)}</p>`;
+  const L=SU.learn, soft=SU.soft||D.soft||'', ai=SU.ai||'gemini';
+  const steps=[['会社のこと','1分ほど'],['過去の仕訳を読み込む','AIが癖を覚えます'],['確かめて始める','直してから始められます']];
+  const stepper=`<ol class="su-steps">${steps.map(([t,d],i)=>{ const n=i+1, st=n<SU.step?'done':n===SU.step?'now':''; return `<li class="${st}"><span class="su-n">${st==='done'?IC.ok:n}</span><span class="su-t"><b>${t}</b><small>${d}</small></span></li>`; }).join('')}</ol>`;
+  const step1=`<section class="su-card"><div class="su-sec"><span class="su-ic">${IC.co}</span><div><h3>会社のこと</h3><p>会社名と決算月を入れてください。</p></div></div>
+      <div class="su-grid">
+        <label class="su-f">会社名<input type="text" id="suCo" maxlength="80" value="${esc(D.company||'')}" placeholder="例：株式会社〇〇" autocomplete="organization"></label>
+        <label class="su-f">決算月<select id="suFy"><option value="">選んでください</option>${fyOpt}</select></label>
+      </div></section>
+    <section class="su-card"><div class="su-sec"><span class="su-ic">${IC.ai}</span><div><h3>経理ノートで使う AI</h3><p>資料の読み取りや、仕訳の案づくりに使います。</p></div></div>
+      <div class="su-tiles" role="radiogroup" aria-label="経理ノートで使うAI">${Object.keys(AI_OPT).map(k=>`<label class="su-tile"><input type="radio" name="suAi" value="${k}" ${ai===k?'checked':''}><span class="su-chk">${IC.ok}</span><b>${AI_TILE[k].n}</b><small>${AI_TILE[k].d}</small></label>`).join('')}</div>
+      <label class="su-f"><span id="suKeyL">${esc(AI_OPT[ai].key)}</span>${SU.gemini?'<span class="su-tag">登録済み</span>':''}<input type="password" id="suGem" autocomplete="off" spellcheck="false" placeholder="${SU.gemini?'登録済みです。変えるときだけ貼ってください':'ここに貼ってください'}"></label>
+      <div class="su-note"><span>チャットの月額プランではなく、API の鍵が必要です。鍵はこの会社の Cloudflare の中にだけ保存し、画面には二度と出しません。</span><a href="${AI_KEYURL[ai]}" target="_blank" rel="noopener">鍵を作る画面を開く ${IC.ext}</a></div></section>
+    <section class="su-card"><div class="su-sec"><span class="su-ic">${IC.soft}</span><div><h3>使っている会計ソフト</h3><p>仕訳を書き出す先になります。</p></div></div>
+      <div class="su-tiles four" role="radiogroup" aria-label="使っている会計ソフト">${Object.entries(SOFT_NAME).map(([k,v])=>`<label class="su-tile"><input type="radio" name="suSoft" value="${k}" ${soft===k?'checked':''}><span class="su-chk">${IC.ok}</span><b>${v}</b><small>${SOFT_TILE[k]}</small></label>`).join('')}</div></section>
+    <div class="su-foot"><span></span><button class="su-go" id="suNext1">次へ：過去の仕訳を読み込む ${IC.arrow}</button></div>`;
+  const step2=`<section class="su-card"><div class="su-sec"><span class="su-ic">${IC.up}</span><div><h3>過去の仕訳を読み込む</h3><p>AI が勘定科目・口座・取引先ごとの仕訳の癖を覚えます。2〜3期分あるとよく覚えます。</p></div></div>
+    ${soft==='mf'?`<div class="su-mf"><p>マネーフォワード クラウド会計から、過去3期分の仕訳を読み込みます。${SU.mf?'':'先に、マネーフォワードの「アプリポータル」で発行した APIキーと事業者コードを貼ってください。'}</p>
+      ${SU.mf?'':`<div class="su-grid"><label class="su-f">マネーフォワードの APIキー<input type="password" id="suMfKey" autocomplete="off" spellcheck="false"></label><label class="su-f">事業者コード<input type="text" id="suMfOff" autocomplete="off" spellcheck="false"></label></div>`}
+      <button class="su-go" id="suMf">マネーフォワードから読み込む ${IC.arrow}</button></div><div class="su-or"><span>または</span></div>`:''}
+    <label class="su-drop">${IC.up}<b>仕訳帳の CSV を選ぶ</b><small>${esc(SOFT_NAME[soft]||'会計ソフト')}から仕訳帳を CSV で書き出したもの${soft==='yayoi'?'（弥生の「仕訳日記帳」を、弥生の取り込み形式で）':''}。いくつでも選べます。</small><input type="file" id="suCsv" accept=".csv,.txt" multiple hidden></label></section>
+    <div class="su-foot"><button class="su-link" data-suback>← 戻る</button><button class="su-link" id="suSkip">あとでやる（読み込まずに始める）</button></div>`;
+  const step3=L?`<section class="su-card"><div class="su-sec"><span class="su-ic ok">${IC.ok}</span><div><h3>AI が覚えた内容</h3><p id="suSum">${L.n?`${esc(L.from)}〜${esc(L.to)} の仕訳から覚えました。直してから始められます。`:'仕訳は読み込んでいません。あとから読み込めます。'}</p></div></div>
+      ${L.n?`<div class="su-stats"><div><b>${L.n.toLocaleString()}</b><small>読み込んだ仕訳の行</small></div><div><b>${L.accounts.length}</b><small>勘定科目</small></div><div><b>${L.rules.length}</b><small>仕訳の癖</small></div></div>`:''}
+      <div class="su-grid three">
+        <label class="su-f">銀行口座<small>1行に1つ</small><textarea id="suBank">${esc(L.banks.join('\n'))}</textarea></label>
+        <label class="su-f">クレジットカード<small>1行に1つ</small><textarea id="suCard">${esc(L.cards.join('\n'))}</textarea></label>
+        <label class="su-f">借入先<small>1行に1つ</small><textarea id="suLoan">${esc(L.loans.join('\n'))}</textarea></label>
+      </div>
+      ${L.rules.length?`<details class="su-rules"><summary>仕訳の癖を見る（${L.rules.length}件）</summary><ul>${L.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></details>`:''}</section>
+    <section class="su-card"><div class="su-sec"><span class="su-ic">${IC.user}</span><div><h3>処理案を承認する人</h3><p>AI が作った処理案は、この人が承認してから決まります。</p></div></div>
+      <label class="su-f">名前<input type="text" id="suBoss" maxlength="20" value="${esc(D.boss||ME.name||'')}" placeholder="例：山田"></label></section>
+    <div class="su-foot"><button class="su-link" data-suback>← 戻る</button><button class="su-go" id="suDone">この内容で始める ${IC.arrow}</button></div>`:'';
+  return `<div class="su"><div class="su-hero"><p class="su-kicker">はじめの設定</p><h2>経理ノートへようこそ</h2><p>3つの手順で使い始められます。勘定科目や口座、仕訳の癖は、過去の仕訳から AI が覚えます。</p></div>
+    ${stepper}${SU.step===1?step1:''}${SU.step===2?step2:''}${SU.step===3?step3:''}
+    <p id="suMsg" class="su-msg" role="alert" ${SU.msg?'':'hidden'}>${esc(SU.msg)}</p></div>`;
 };
 async function mfReady(){ try{ const r=await fetch('/api/sync'); const j=await r.json(); return !!j.mf; }catch(e){ return false; } }
 function bindSetup(){
-  const $=id=>document.getElementById(id), fail=m=>{ SU.msg=m; render(); };
+  const $=id=>document.getElementById(id), fail=(m,id)=>{ const keep=[...document.querySelectorAll('.su input,.su select,.su textarea')].filter(e=>e.type!=='file').map(e=>[e.id,e.name,e.value,e.checked,e.type]); SU.msg=m; render(); keep.forEach(([i,n,v,c,t])=>{ const e=i?$(i):document.querySelector(`.su input[name="${n}"][value="${v}"]`); if(!e) return; if(t==='radio'||t==='checkbox') e.checked=c; else e.value=v; }); const f=id&&$(id); if(f){ f.classList.add('bad'); f.focus({preventScroll:true}); f.scrollIntoView({block:'center',behavior:'smooth'}); f.addEventListener('input',()=>f.classList.remove('bad'),{once:true}); } else { const el=$('suMsg'); if(el) el.scrollIntoView({block:'center',behavior:'smooth'}); } };
   document.querySelectorAll('input[name=suAi]').forEach(r=>r.onchange=async()=>{ SU.ai=r.value; SU.gemini=await tokenSet(AI_OPT[SU.ai].token); const keep={co:$('suCo').value, fy:$('suFy').value, soft:(document.querySelector('input[name=suSoft]:checked')||{}).value}; render(); $('suCo').value=keep.co; $('suFy').value=keep.fy; if(keep.soft) document.querySelector(`input[name=suSoft][value=${keep.soft}]`).checked=true; });
   const n1=$('suNext1'); if(n1) n1.onclick=async()=>{ const co=$('suCo').value.trim(), fy=+$('suFy').value, gem=$('suGem').value.trim(), soft=(document.querySelector('input[name=suSoft]:checked')||{}).value||'', ai=SU.ai||'gemini';
-    if(!co) return fail('会社名を入れてください'); if(!fy) return fail('決算月を選んでください'); if(!gem&&!SU.gemini) return fail('AIの鍵を貼ってください'); if(!soft) return fail('会計ソフトを選んでください');
+    if(!co) return fail('会社名を入れてください','suCo'); if(!fy) return fail('決算月を選んでください','suFy'); if(!gem&&!SU.gemini) return fail('AIの鍵を貼ってください','suGem'); if(!soft) return fail('会計ソフトを選んでください');
     n1.disabled=true; try{ if(gem){ await tokenPut(AI_OPT[ai].token,gem); SU.gemini=true; } await setSettings({company:co, fy_end_month:fy, soft, ai_provider:ai}); SU.soft=soft; SU.mf=soft==='mf'?await mfReady():false; SU.step=2; SU.msg=''; render(); }catch(e){ fail(e.message); } };
   const mf=$('suMf'); if(mf) mf.onclick=async()=>{
     try{ if(!SU.mf){ const k=$('suMfKey').value.trim(), o=$('suMfOff').value.trim(); if(!k||!o) return fail('APIキーと事業者コードを貼ってください'); await tokenPut('mf_api_key',k); await tokenPut('mf_office_code',o); SU.mf=true; }
@@ -2003,9 +2156,10 @@ function bindSetup(){
   const cv=$('suCsv'); if(cv) cv.onchange=async e=>{ const fs=[...e.target.files]; e.target.value=''; if(!fs.length) return;
     try{ let lines=[]; for(const f of fs){ if(f.size>30*1024*1024) throw new Error(f.name+' は大きすぎます（30MBまで）'); lines=lines.concat(journalLinesFromCsv(csvRows(await readText(f)))); }
       if(!lines.length) throw new Error('仕訳が1行も見つかりませんでした'); SU.learn=learnFrom(lines); SU.step=3; SU.msg=''; render(); }catch(err){ fail(err.message); } };
+  document.querySelectorAll('[data-suback]').forEach(b=>b.onclick=()=>{ SU.step=Math.max(1,SU.step-1); SU.msg=''; render(); window.scrollTo(0,0); });
   const sk=$('suSkip'); if(sk) sk.onclick=()=>{ SU.learn={n:0,from:'',to:'',accounts:[],banks:[],cards:[],loans:[],rules:[]}; SU.step=3; SU.msg=''; render(); };
   const dn=$('suDone'); if(dn) dn.onclick=async()=>{ const ls=id=>$(id).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,30).map(x=>x.slice(0,40)); const boss=$('suBoss').value.trim();
-    if(!boss) return fail('承認する人の名前を入れてください'); dn.disabled=true;
+    if(!boss) return fail('承認する人の名前を入れてください','suBoss'); dn.disabled=true;
     try{ if(SU.learn.rules.length){ const {error}=await sb.from('rules').insert(SU.learn.rules.map(t=>({part:'過去の仕訳から覚えた癖',text:t}))); if(error) throw new Error(error.message); }
       await setSettings({banks:ls('suBank'), cards:ls('suCard'), loans:ls('suLoan'), boss, accounts:SU.learn.accounts, learned:{n:SU.learn.n,from:SU.learn.from,to:SU.learn.to,at:new Date().toISOString()}, setup_done:true});
       await sb.from('activity_log').insert({actor:ME.email,data:{type:'はじめの設定',lines:SU.learn.n,rules:SU.learn.rules.length}});
@@ -2099,8 +2253,9 @@ function bindExport(){
 /* ---------- ログイン ---------- */
 function showLogin(msg){
   document.getElementById('nav').innerHTML=''; document.getElementById('svcChips').innerHTML='';
-  document.getElementById('main').innerHTML=`<div class="login"><h2>経理ノートにログイン</h2>
-    <p><b>${esc(CFG.company())}</b>の経理ノートです。</p>
+  document.body.classList.add('is-login');
+  document.getElementById('main').innerHTML=`<div class="login"><div class="login-mark">${document.querySelector('.brand .logo').innerHTML}</div><h2>経理ノートにログイン</h2>
+    <p class="login-co">${D.company?`<b>${esc(D.company)}</b>の経理ノートです。`:'経理ノートを使うには、ログインしてください。'}</p>
     <p class="small">登録したメールアドレスを入れると、ログイン用のリンクが届きます。届いたリンクを押すとログインできます（スマホ・パソコンどちらのブラウザで開いても大丈夫です）。</p>
     <button class="btn primary" id="gLogin" style="width:100%;padding:14px;font-size:16px;margin:6px 0 16px">Googleでログインする</button>
     <p class="small" style="margin:0 0 6px">Googleが使えないときは、メールでログイン用のリンクを受け取れます。</p>
