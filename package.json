@@ -1,0 +1,10 @@
+{
+  "name": "keiri-note",
+  "private": true,
+  "description": "経理ノート（中小企業向け・Cloudflareに入れて使う経理の記録と資料の置き場）",
+  "scripts": {
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": { "wrangler": "^4" }
+}

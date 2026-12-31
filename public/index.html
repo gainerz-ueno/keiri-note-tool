@@ -1,0 +1,2134 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="経理ノート">
+<meta name="theme-color" content="#1E5AA8">
+<title>コントロールパネル（経理ノート）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF3F9; --sheet:#FBFBFC; --ink:#1B2532; --muted:#5D6977; --faint:#8A95A1;
+  --rule:#C3D2E6; --rule2:#7F9DC4; --leaf:#1E5AA8; --shu:#C23A2B; --shu-soft:#F6E3DF; --amber:#9A6A12; --ok:#1E7A45; --ok-soft:#E1F2E8; --amber-soft:#FBEFD8;
+  --mincho:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --gothic:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--gothic);font-size:15px;line-height:1.7;font-feature-settings:"palt" 0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:28px 40px 18px;border-bottom:3px double var(--rule2);background:var(--sheet)}
+.brand h1{font-family:var(--mincho);font-weight:800;font-size:34px;letter-spacing:.12em;margin:0;line-height:1.1}
+.brand h1 .h1sub{font-size:20px;letter-spacing:.06em;margin-left:4px}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.conn{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.conn i{width:9px;height:9px;border-radius:50%;background:var(--faint);display:inline-block}
+.conn.on i{background:#1E9E55}
+.btn{white-space:nowrap;border:1px solid var(--rule2);background:var(--sheet);padding:7px 14px;border-radius:3px;font-size:13px}
+.btn:hover{background:#E4E9EF}
+.btn.primary{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn.primary:hover{background:#174A8C}
+.btn.shu{background:var(--shu);border-color:var(--shu);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+/* month strip */
+.strip{background:var(--sheet);padding:18px 40px 22px;border-bottom:1px solid var(--rule)}
+.strip-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.strip-head h2{font-family:var(--mincho);font-size:16px;margin:0;font-weight:700;letter-spacing:.06em}
+.strip-head span{font-size:12px;color:var(--muted)}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border:1px solid var(--rule);border-radius:2px}
+.m{background:none;border:0;border-right:1px solid var(--rule);padding:8px 6px 10px;text-align:left;position:relative;min-height:150px;display:flex;flex-direction:column}
+.m:last-child{border-right:0}
+.m:hover{background:#F2F4F7}
+.m[aria-pressed="true"]{background:#E6EBF1;box-shadow:inset 0 -3px 0 var(--leaf)}
+.m .mn{font-family:var(--mincho);font-size:15px;font-weight:700}
+.m .bar{flex:1;position:relative;margin:6px 0 4px}
+.m .bar::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--rule2)}
+.m .bar b{position:absolute;left:22%;width:56%;background:var(--leaf);border-radius:1px}
+.m .bar b.loss{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 5px);border:1px solid var(--ink)}
+.m .val{font-size:12px}
+.m .st{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m.empty .mn{color:var(--faint)}
+/* body */
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 300px)}
+nav{border-right:1px solid var(--rule);padding:18px 0;background:var(--paper)}
+nav button{display:flex;justify-content:space-between;width:100%;border:0;background:none;text-align:left;padding:9px 24px;font-size:14px;color:var(--ink)}
+nav button:hover{background:#E4E9EF}
+nav button[aria-current="page"]{background:var(--sheet);font-weight:700;box-shadow:inset 3px 0 0 var(--leaf)}
+nav .count{font-size:12px;background:var(--shu);color:#fff;border-radius:10px;padding:0 7px;line-height:20px}
+nav .count.zero{background:transparent;color:var(--faint)}
+main{padding:26px 40px 60px;background:var(--sheet);min-width:0}
+main h2{font-family:var(--mincho);font-weight:800;font-size:24px;margin:0 0 4px;letter-spacing:.04em}
+main .lead{color:var(--muted);margin:0 0 20px;font-size:13px}
+/* ledger table */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:700;font-size:12px;color:var(--muted);text-align:left;padding:6px 10px;border-bottom:2px solid var(--rule2);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.r,th.r{text-align:right}
+td.num{white-space:nowrap}
+tr.clickable{cursor:pointer}
+tr.clickable:hover td{background:#F3F5F8}
+.part{display:inline-block;font-size:12px;border:1px solid var(--rule2);color:var(--leaf);padding:0 7px;border-radius:2px;white-space:nowrap}
+.detail td{background:#F6F8FA;color:var(--ink);font-size:13.5px}
+.small{font-size:12px;color:var(--muted)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+select,input[type=search],input[type=text],textarea{font:inherit;font-size:13px;border:1px solid var(--rule2);background:#fff;border-radius:3px;padding:6px 8px;color:var(--ink)}
+textarea{width:100%;min-height:70px}
+/* overview */
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule);margin-bottom:24px}
+.fig{padding:16px 18px;border-right:1px solid var(--rule)}
+.fig:last-child{border-right:0}
+.fig .k{font-size:12px;color:var(--muted)}
+.fig .v{font-family:var(--mincho);font-size:28px;font-weight:700;line-height:1.3}
+.fig .v.loss{color:var(--ink)}
+.note{font-size:12.5px;color:var(--muted);border-left:3px solid var(--rule2);padding:4px 12px;margin:0 0 24px}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px}
+h3{font-family:var(--mincho);font-size:17px;margin:0 0 10px;font-weight:700}
+/* proposals */
+.prop{border:1px solid var(--rule);border-left:4px solid var(--amber);padding:16px 120px 14px 18px;margin-bottom:14px;position:relative;background:#fff}
+.prop.done{border-left-color:#1E9E55}
+.prop.back{border-left-color:var(--faint)}
+.prop h4{margin:4px 0 6px;font-size:16px}
+.prop .act{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.prop .act input{flex:1;min-width:200px}
+.sug{background:#F4F6F8;padding:8px 12px;font-size:13.5px;margin-top:8px;border-radius:2px}
+/* stamp */
+.stamp{position:absolute;right:22px;top:14px;width:74px;height:74px;border:3px solid var(--shu);border-radius:50%;color:var(--shu);font-family:var(--mincho);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;transform:rotate(-12deg);opacity:.88;background:radial-gradient(circle,rgba(194,58,43,.06),transparent 70%)}
+.stamp b{font-size:20px;letter-spacing:.05em}
+.stamp small{font-size:9.5px;border-top:1px solid var(--shu);border-bottom:1px solid var(--shu);padding:0 4px;margin:2px 0}
+.stamp em{font-style:normal;font-size:10px}
+.stamp.press{animation:press .42s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes press{0%{transform:rotate(-12deg) scale(1.9);opacity:0}60%{opacity:.95}100%{transform:rotate(-12deg) scale(1);opacity:.88}}
+.mini{display:inline-flex;width:22px;height:22px;border:1.5px solid var(--shu);border-radius:50%;color:var(--shu);font-family:var(--mincho);font-size:11px;align-items:center;justify-content:center;transform:rotate(-12deg)}
+.ok{color:var(--ok);font-weight:700}
+.empty-state{border:1px dashed var(--rule2);padding:28px;text-align:center;color:var(--muted)}
+.rules{columns:2;column-gap:36px}
+.rules section{break-inside:avoid;margin-bottom:18px}
+.rules ul{margin:0;padding:0;list-style:none}
+.rules li{padding:6px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.adv{border-top:1px solid var(--rule);padding:14px 0}
+.adv h4{margin:0 0 4px;font-size:15px}
+.adv p{margin:0;font-size:14px;max-width:70ch}
+dialog{border:1px solid var(--rule2);border-radius:4px;padding:22px;max-width:560px;width:92vw}
+dialog::backdrop{background:rgba(27,37,50,.35)}
+dialog label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+dialog input,dialog select{width:100%}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:3px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (max-width:900px){
+  .top{flex-direction:column;align-items:flex-start}.tools{justify-content:flex-start}
+  .strip-head{flex-direction:column}
+  .prop{padding-right:18px;padding-top:90px}
+  .top,.strip,main{padding-left:16px;padding-right:16px}
+  .months{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .m:nth-child(6){border-right:0}.m:nth-child(-n+6){border-bottom:1px solid var(--rule)}
+  .wrap{grid-template-columns:1fr}
+  nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule);padding:0}
+  nav button{white-space:nowrap;padding:10px 14px;width:auto}
+  .cols{grid-template-columns:1fr}.figs{grid-template-columns:1fr}.fig{border-right:0;border-bottom:1px solid var(--rule)}
+  .rules{columns:1}
+  table{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.stamp.press{animation:none}}
+
+/* ---- v2 additions ---- */
+.top{align-items:center;padding:18px 40px 14px}
+.brand h1{font-size:28px}
+.search{flex:1;max-width:520px;position:relative}
+.search input{width:100%;font-size:15px;padding:10px 14px 10px 38px;border:1px solid var(--rule2);border-radius:22px;background:#fff}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted)}
+nav .sec{font-size:11px;color:var(--faint);letter-spacing:.12em;padding:16px 24px 4px}
+nav button .sub{font-size:11px;color:var(--faint)}
+nav button{align-items:center;gap:6px}
+nav button .badge{flex-shrink:0;line-height:18px;height:18px}
+nav button > span:first-child{min-width:0}
+.wrap{min-height:calc(100vh - 90px)}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:8px 0 26px}
+.tile{border:1px solid var(--rule);background:#fff;padding:14px 16px;text-align:left;border-radius:4px;display:flex;flex-direction:column;gap:4px;min-height:112px;position:relative}
+.tile:hover{border-color:var(--leaf);box-shadow:0 2px 0 var(--rule)}
+.tile b{font-family:var(--mincho);font-size:17px;padding-right:64px}
+.tile .d{font-size:12px;color:var(--muted)}
+.tile .meta{margin-top:auto;font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.tile .flag{position:absolute;right:12px;top:12px;font-size:11px;background:var(--shu);color:#fff;border-radius:10px;padding:0 8px;line-height:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rule);margin-bottom:22px;background:#fff}
+.kpi{padding:14px 18px;border-right:1px solid var(--rule);text-align:left;border-top:0;border-bottom:0;border-left:0;background:none}
+.kpi:last-child{border-right:0}
+.kpi:hover{background:#F3F5F8}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-family:var(--mincho);font-size:26px;font-weight:700}
+.kpi .v.alert{color:var(--shu)}
+/* drop zone */
+.drop{border:2px dashed var(--rule2);border-radius:6px;background:#F7F9FB;padding:22px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s;margin-bottom:8px}
+.drop:hover,.drop.over{background:#E6EBF1;border-color:var(--leaf)}
+.drop strong{display:block;font-size:16px;font-family:var(--mincho)}
+.drop span{font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{border:1px solid var(--rule2);background:#fff;border-radius:16px;padding:3px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.up-list{margin:6px 0 0;padding:0;list-style:none;font-size:13px}
+.up-list li{padding:3px 0}
+/* status grid */
+.grid td,.grid th{text-align:center;padding:6px 4px}
+.grid td:first-child,.grid th:first-child{text-align:left;padding-left:10px;white-space:nowrap}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;line-height:18px;font-size:11px}
+.dot.ok{background:#1E9E55;color:#fff}
+.dot.no{border:1px dashed var(--rule2)}
+.badge{display:inline-block;font-size:11px;padding:0 8px;border-radius:10px;line-height:19px;white-space:nowrap}
+.badge.todo{background:var(--shu-soft);color:var(--shu)}
+.badge.done{background:var(--ok-soft);color:var(--ok)}
+.badge.open{background:#FBEFD8;color:var(--amber)}
+.sect{margin:28px 0 0}
+.sect > h3{display:flex;align-items:center;gap:10px}
+.sect > h3 .btn{margin-left:auto;font-family:var(--gothic);font-weight:400}
+.issue{border:1px solid var(--rule);border-left:4px solid var(--amber);background:#fff;padding:12px 16px;margin-bottom:10px}
+.issue.done{border-left-color:#1E9E55;opacity:.85}
+.issue h4{margin:2px 0 4px;font-size:15px}
+.issue p{margin:0;font-size:13.5px}
+.res mark{background:#FFF0B3}
+.hint{font-size:12.5px;color:var(--muted);background:#F4F6F8;border-radius:3px;padding:8px 12px;margin-bottom:16px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.search{max-width:none;width:100%}}
+
+/* ---- control center ---- */
+.navsub{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:1px}
+.navsub .dm{font-size:11px;color:var(--ok)}
+.tg{font-size:11px;font-weight:700}
+.tg.ng{color:var(--shu)} .tg.wait{color:var(--amber)} .tg.ok{color:var(--ok)}
+nav button > span:first-child{display:flex;flex-direction:column}
+.statusbar{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding:7px 40px;background:#F6F8FA;border-bottom:1px solid var(--rule)}
+#svcChips{display:flex;gap:22px;flex-wrap:wrap}
+.statusbar .conn{font-size:13px;color:var(--ink)}
+.statusbar .conn span{white-space:nowrap}
+@media (max-width:900px){.statusbar{padding:7px 16px}}
+.drop.big{padding:34px 22px;margin:0 0 16px;border-width:2.5px;background:#F3F6F9}
+.drop.big strong{font-size:20px;margin-bottom:4px}
+.stagebox{border:1px solid var(--rule2);background:#fff;border-radius:6px;padding:14px 16px;margin-bottom:18px}
+.stagebox select{width:100%}
+.cc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule);background:#fff;margin-bottom:22px}
+.svc > div{padding:12px 16px;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:4px}
+.svc > div:last-child{border-right:0}
+.svc b{font-size:14px}
+.svc .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.led{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.led i{width:9px;height:9px;border-radius:50%;background:var(--faint)}
+.led.on i{background:#1E9E55}
+.led.off i{background:var(--shu)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{border:1px solid var(--rule);background:#fff;border-radius:6px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:10px}
+.card.st-ng{border-top:4px solid var(--shu)}
+.card.st-wait{border-top:4px solid var(--amber)}
+.card.st-ok{border-top:4px solid #1E9E55}
+.card-h{display:flex;align-items:center;gap:10px}
+.card-h b{font-family:var(--mincho);font-size:19px}
+.card-h .badge{margin-left:auto}
+.card .d{font-size:12px;color:var(--muted);margin-top:-6px}
+.card select{width:100%}
+.card .drop{padding:14px;margin:0}
+.card .drop strong{font-size:14px}
+.lines{margin:0;padding:0;list-style:none;font-size:12.5px}
+.lines li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dotted var(--rule)}
+.lines li:last-child{border-bottom:0}
+.lines .k{color:var(--muted)}
+.card .more{margin-top:auto;text-align:right}
+.card .more a{color:var(--leaf);font-size:13px;text-decoration:none;font-weight:700;cursor:pointer}
+.badge.wait{background:#FBEFD8;color:var(--amber)}
+.badge.ng{background:var(--shu-soft);color:var(--shu)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+/* item page */
+.ip{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.report{border:1px solid var(--rule);border-left:5px solid var(--leaf);background:#fff;padding:14px 18px;margin-bottom:6px}
+.report.ng{border-left-color:var(--shu)}
+.report.wait{border-left-color:var(--amber)}
+.report h3{margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.report ul{margin:0;padding-left:18px;font-size:14px}
+.report li{margin:2px 0}
+.chat{position:sticky;top:16px;border:1px solid var(--rule);background:#fff;border-radius:6px;display:flex;flex-direction:column;height:calc(100vh - 140px);min-height:420px}
+.chat h3{margin:0;padding:12px 14px;border-bottom:1px solid var(--rule);font-size:15px}
+.chat .log{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:8px 11px;border-radius:10px;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:#E2E9F0}
+.msg.ai{align-self:flex-start;background:#F1F3F5}
+.msg small{display:block;font-size:10.5px;color:var(--faint);margin-top:2px}
+.chat form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--rule)}
+.chat textarea{min-height:44px;height:44px;resize:vertical;flex:1}
+.chat .note2{font-size:11px;color:var(--faint);padding:0 12px 8px}
+@media (max-width:1100px){.ip{grid-template-columns:1fr}.chat{position:static;height:480px}.svc{grid-template-columns:1fr}.svc > div{border-right:0;border-bottom:1px solid var(--rule)}}
+.login{max-width:420px;margin:12vh auto;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:28px 30px}
+.login h2{font-family:var(--mincho);margin:0 0 6px}
+.login input{width:100%;margin:10px 0}
+.mig{border:1px solid var(--rule);background:#fff;border-radius:6px;padding:16px 18px;margin-bottom:18px}
+.bar2{height:10px;background:#E6E9ED;border-radius:5px;overflow:hidden;margin:8px 0}
+.bar2 b{display:block;height:100%;background:var(--leaf);width:0}
+
+/* ===== トップ（コントロールパネル）の見た目 2026-12-20 ===== */
+.top{background:linear-gradient(120deg,#123A6E 0%,#1E5AA8 60%,#2A74C9 100%);border-bottom:0;color:#fff;box-shadow:0 2px 10px rgba(18,58,110,.25)}
+.top .brand h1{color:#fff}
+.top .brand p{color:rgba(255,255,255,.78)}
+.top .search input{border-color:transparent;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.top .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.55);color:#fff}
+.top .btn:hover{background:rgba(255,255,255,.26)}
+.statusbar{background:#fff}
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:4px 0 22px}
+.kpi{position:relative;display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:12px;background:#fff;border:1px solid var(--rule);box-shadow:0 2px 8px rgba(30,90,168,.08);cursor:pointer;text-align:left;transition:transform .12s,box-shadow .12s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(30,90,168,.16)}
+.kpi .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#E3ECF8;color:var(--leaf)}
+.kpi .ic svg{width:26px;height:26px}
+.kpi .kl{font-size:13px;color:var(--muted);font-weight:700}
+.kpi .kv{font-family:var(--mincho);font-size:38px;font-weight:800;line-height:1.05}
+.kpi .kv small{font-size:14px;margin-left:3px;color:var(--muted);font-family:var(--gothic)}
+.kpi.hot{border-color:#F0C9C3;background:linear-gradient(180deg,#fff, #FFF6F4)}
+.kpi.hot .ic{background:var(--shu-soft);color:var(--shu)}
+.kpi.hot .kv{color:var(--shu)}
+.kpi.calm .kv{color:var(--ok)}
+.svc{gap:14px;border:0;background:transparent}
+.svc > div{border:1px solid var(--rule)!important;border-radius:12px;background:#fff;padding:16px 18px;box-shadow:0 2px 8px rgba(30,90,168,.06);gap:8px}
+.svc .row b{display:flex;align-items:center;gap:10px;font-size:15px}
+.svc .si{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--leaf);color:#fff;flex:none}
+.svc .si svg{width:18px;height:18px}
+.led{padding:2px 10px;border-radius:12px;background:#EEF3F9}
+.led.on{background:#E1F2E8;color:#1E7A45}.led.on i{background:#1E9E55}
+.led.off{background:var(--shu-soft);color:var(--shu)}
+.drop.big{border-radius:14px;border-color:#8FB2DE;background:linear-gradient(180deg,#F4F8FE,#E9F1FC);padding:30px 22px}
+.drop.big .up{display:block;width:44px;height:44px;margin:0 auto 8px;color:var(--leaf)}
+.drop.big:hover,.drop.big.over{background:#DDE9FA;border-color:var(--leaf)}
+.card{border-radius:12px;box-shadow:0 2px 8px rgba(30,90,168,.07);transition:box-shadow .12s}
+.card:hover{box-shadow:0 6px 18px rgba(30,90,168,.14)}
+.card-h .ci{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#E3ECF8;color:var(--leaf)}
+.card.st-ng .card-h .ci{background:var(--shu-soft);color:var(--shu)}
+.card.st-wait .card-h .ci{background:#FBEFD8;color:var(--amber)}
+.card-h .ci svg{width:20px;height:20px}
+.card .tg{display:inline-block;align-self:flex-start;padding:2px 10px;border-radius:10px;background:#FBEFD8}
+.card .tg.ng{background:var(--shu-soft)}
+@media (max-width:900px){.hero{grid-template-columns:1fr}}
+
+/* 左のメニューをボタンに 2026-12-20 */
+nav{padding:16px 12px;background:#F2F6FB}
+nav button{align-items:center;margin:0 0 6px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(30,90,168,.08);font-weight:700;transition:background .12s,box-shadow .12s,transform .12s}
+nav button:hover{background:#EAF1FB;box-shadow:0 3px 8px rgba(30,90,168,.15);transform:translateY(-1px)}
+nav button[aria-current="page"]{background:var(--leaf);border-color:var(--leaf);color:#fff;box-shadow:0 3px 10px rgba(30,90,168,.3)}
+nav button[aria-current="page"] .ni{background:rgba(255,255,255,.2);color:#fff}
+nav button[aria-current="page"] .dm,nav button[aria-current="page"] .tg{color:#fff!important}
+nav button > span.nl,nav button > span.nitem{display:flex;flex-direction:row;align-items:center;gap:10px}
+nav .nitem > span:last-child{display:flex;flex-direction:column}
+.card-h b{font-size:17px;white-space:nowrap}
+nav .nitem{align-items:flex-start}
+nav .ni{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#E3ECF8;color:var(--leaf)}
+nav .ni svg{width:17px;height:17px}
+nav .sec{margin:16px 4px 8px}
+nav .navsub{font-weight:400}
+
+/* 読み取りの確認 */
+.rd-row{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;border:1px solid var(--rule);border-left:5px solid var(--leaf);border-radius:12px;background:#fff;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(30,90,168,.06)}
+.rd-row.warn{border-left-color:var(--shu)}
+.rd-row.done{border-left-color:#1E9E55;opacity:.85}
+.rd-pv{display:flex;flex-direction:column;gap:8px}
+.rd-cv{display:none;width:100%;max-height:320px;object-fit:contain;background:#fff;border:1px solid var(--rule);border-radius:8px}
+.rd-pv img{width:100%;max-height:300px;object-fit:contain;background:#F2F6FB;border:1px solid var(--rule);border-radius:8px}
+.rd-pdf{height:160px;border:1px dashed var(--rule2);border-radius:8px;display:grid;place-items:center;color:var(--leaf);background:#F4F8FE}
+.rd-pdf svg{width:40px;height:40px}
+.rd-h{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}
+.rd-h b{font-size:14px;word-break:break-all}
+.rd-st{flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;background:#EEF3F9;color:var(--muted)}
+.rd-st.ok{background:#E1F2E8;color:#1E7A45}
+.rd-st.ng{background:var(--shu-soft);color:var(--shu)}
+.rd-st.wait{background:var(--amber-soft);color:var(--amber)}
+.rd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.rd-grid label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.rd-grid .w2{grid-column:span 4}
+.rd-grid input{font-size:14px}
+.rd-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media (max-width:900px){.rd-row{grid-template-columns:1fr}.rd-grid{grid-template-columns:1fr 1fr}.rd-grid .w2{grid-column:span 2}}
+.backbar{display:flex;gap:8px;margin:-6px 0 14px}
+.backbar .btn{border-radius:8px}
+.rd-cost{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;background:#F4F8FE;border:1px solid var(--rule);border-radius:10px;padding:10px 16px;margin:0 0 14px;font-size:13px;color:var(--muted)}
+.rd-cost b{color:var(--ink);font-size:16px}
+.rd-cost.rdtop{cursor:pointer;margin-top:-8px}
+@media (max-width:900px){
+  nav{padding:10px 12px;gap:8px;background:#F2F6FB}
+  nav .sec{display:none}
+  nav button{flex:none;margin:0;width:auto;min-width:0}
+  nav .navsub{display:none}
+  nav button > span.nitem{align-items:center}
+}
+
+/* スマホで撮影してアップ */
+.mob{display:none}
+@media (max-width:700px){
+ .mob{display:block;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:16px;margin:0 0 18px;box-shadow:0 2px 8px rgba(30,90,168,.08)}
+ .mob h3{margin:0 0 4px;font-size:17px}.mob p{margin:0 0 12px;font-size:13px;color:#555}
+ .mob .mb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border-radius:12px;font-size:18px;font-weight:700;border:0;margin-bottom:10px;cursor:pointer}
+ .mob .mb svg{width:26px;height:26px}
+ .mob .mb.cam{background:linear-gradient(135deg,#1E5AA8,#2F7BD6);color:#fff}
+ .mob .mb.lib{background:#EEF3F9;color:#1E5AA8;border:2px solid #1E5AA8}
+ .mob .mb[disabled]{opacity:.5}
+ .mob ul{list-style:none;margin:6px 0 0;padding:0;font-size:13px}.mob li{padding:4px 0;border-top:1px dashed var(--rule)}
+}
+.ck-v{font-size:12px;color:var(--shu);font-weight:700}
+.rd-grid label.dif input{border-color:var(--shu);background:#FFF5F3}
+.ck-line{margin-top:6px;display:flex;gap:12px;align-items:center;font-size:13px}
+.ck-ok{color:#1E7A45;font-weight:700}.ck-ng{color:var(--shu);font-weight:700}
+.akey{border:1px solid var(--rule);border-left:5px solid var(--amber);background:#FFFBF2;border-radius:10px;padding:12px 16px;margin:0 0 14px;display:flex;flex-direction:column;gap:6px}
+.akey div{display:flex;gap:8px;flex-wrap:wrap}.akey input{flex:1;min-width:220px}
+.mt-n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:var(--shu);color:#fff;font-size:12px}
+tr.mt-ng td{background:#FFF5F3}
+tr.mt-mon td{background:#EEF3F9;border-top:2px solid var(--rule2);padding:9px 10px;font-size:14px}
+tr.mt-mon td span{margin-left:14px;color:var(--muted);font-size:13px}
+tr.mt-mon td em{font-style:normal;color:var(--shu);font-weight:700}
+.mt-acc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+table .rd-st{white-space:nowrap}
+.rd-cost.mt-top{border-color:var(--shu);background:#FFF5F3}.rd-cost.mt-top b{color:var(--shu)}
+.mt-mons{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--leaf);margin:0 0 14px}
+.mt-mons button{border:1px solid var(--rule);border-bottom:0;background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px 8px 0 0;font-size:14px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.mt-mons button.on{background:var(--leaf);color:#fff;border-color:var(--leaf);font-weight:700}
+.mt-mons small{font-size:11px;opacity:.75}
+.mt-mons i{font-style:normal;background:var(--shu);color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+.rm-h{margin:26px 0 8px;font-size:16px}
+.rm-press{margin:10px 0 4px}
+.rm-press li{margin:4px 0}
+tr.rm-done td{color:var(--faint)}
+.rm-scroll{overflow-x:auto}
+.rm-scroll table{min-width:760px}
+.rm-emp{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:12px 16px;margin-bottom:12px}
+.rm-emp h3{margin:0 0 6px}
+.rm-emp .lines,.rm-co{list-style:none;padding:0;margin:0 0 10px;font-size:14px}
+.rm-emp .lines li,.rm-co li{display:flex;gap:12px;padding:3px 0;border-bottom:1px dotted var(--rule)}
+.rm-emp .lines .k,.rm-co .k{flex:none;width:170px;color:var(--faint)}
+.rm-emp .lines li,.rm-co li{justify-content:flex-start;text-align:left}
+.rk{display:inline-block;font-size:11px;font-weight:700;padding:0 7px;border-radius:4px;line-height:20px;white-space:nowrap}
+.rk-prep{background:#E3F0FB;color:#1E5AA8}.rk-sub{background:#FDE8E1;color:#C0392B}.rk-pay{background:#FFF1D6;color:#9A6200}.rk-etc{background:#EEF1F4;color:#555}
+.rm-legend .rk{margin-right:2px}
+.rm-year{min-width:1100px;table-layout:fixed;font-size:12px}
+.rm-year th{font-size:12px;text-align:left;vertical-align:top;padding:6px 4px;background:#F2F6FB}
+.rm-year tbody th{width:96px;white-space:nowrap}
+.rm-year td{vertical-align:top;padding:4px;border-left:1px solid var(--rule)}
+.rc{display:block;margin:0 0 3px;padding:2px 5px;border-radius:4px;line-height:1.35;border-left:3px solid}
+.rc.prep{background:#E3F0FB;border-color:#1E5AA8}.rc.sub{background:#FDE8E1;border-color:#C0392B;font-weight:700}.rc.pay{background:#FFF1D6;border-color:#C98A00;font-weight:700}.rc.etc{background:#EEF1F4;border-color:#999}
+.rc.past{opacity:.45;font-weight:400}
+.rm-docs summary{cursor:pointer;font-size:12px;color:var(--leaf);margin-top:2px}
+.rm-docs ul{margin:4px 0 0;padding-left:18px;font-size:12px}
+.rm-add{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.rm-add input{flex:1;min-width:180px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px}
+
+.rm-on{display:inline-block;margin-top:3px;font-size:12px;color:var(--leaf);cursor:pointer}
+.rm-on.ng{color:var(--shu);font-weight:700}
+.rm-onh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rm-onh .btn{margin-left:auto}
+.rm-onnote{margin:6px 0 0;padding:6px 10px;background:#F2F6FB;border-radius:6px;font-size:13px}
+.rm-onl ol{margin:6px 0;padding-left:22px;font-size:14px}
+.notesw{display:flex;gap:6px;margin-top:8px}
+.notesw button{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;padding:7px 18px;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer}
+.notesw button:hover{background:rgba(255,255,255,.15)}
+.notesw button[aria-pressed=true]{background:#fff;border-color:#fff;color:#1F4E8C}
+.notesw[hidden]{display:none}
+.rd-flag{margin:8px 0;padding:10px 12px;border:1px solid #F3C7BE;background:#FFF5F3;border-radius:8px;font-size:14px}
+.rd-flag b{color:var(--shu)}
+.rd-flag ul{margin:4px 0 8px;padding-left:20px}
+.rd-grid label.flg input{border-color:var(--shu);border-width:2px;background:#FFF5F3}
+.rd-mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px solid var(--rule);border-radius:10px;background:#fff}
+.rd-mode .seg{display:inline-flex;border:2px solid #C8372D;border-radius:999px;overflow:hidden}
+.rd-mode .seg button{border:0;background:#fff;color:#C8372D;padding:6px 18px;font-weight:700;font-size:14px;cursor:pointer}
+.rd-mode .seg button[aria-pressed=true]{background:#C8372D;color:#fff}
+.rd-mode .seg button:disabled{cursor:default}
+#rdv{max-width:none;width:96vw;height:94vh;padding:0;overflow:hidden}
+#rdv .rdv{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100%}
+#rdv .rdv-doc{display:flex;flex-direction:column;min-height:0;background:#E9EEF4}
+#rdv .rdv-tool{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#fff;border-bottom:1px solid var(--rule)}
+#rdv .rdv-tool .z{min-width:52px;text-align:center;font-size:13px;color:var(--muted)}
+#rdv .rdv-scr{flex:1;overflow:auto;padding:16px;text-align:center}
+#rdv .rdv-scr img,#rdv .rdv-scr canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);transform-origin:center center}
+#rdv .rdv-side{overflow:auto;padding:16px 18px;border-left:1px solid var(--rule);background:#fff}
+#rdv .rdv-side h3{font-size:15px;margin:0 0 8px;word-break:break-all}
+#rdv .rdv-side label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
+#rdv .rdv-side label.flg input{border-color:var(--shu);border-width:2px;background:#FFF5F3}
+#rdv .rdv-side input{width:100%;box-sizing:border-box}
+#rdv .rdv-side .ckv{font-size:12px;color:var(--shu)}
+#rdv .rdv-act{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+#rdv .rdv-act .btn{width:100%}
+#rdv{position:relative}
+#rdv .rdv-x{position:absolute;top:10px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:#1B2532;color:#fff;font-size:26px;line-height:40px;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#rdv .rdv-x:hover{background:#000}
+#rdv .rdv-side{padding-top:58px}
+#rdv .rdv-act .rdv-close{background:#fff;color:#1B2532;border:2px solid #1B2532;font-weight:700}
+#rdv .rdv-act .rdv-close:hover{background:#1B2532;color:#fff}
+@media (max-width:900px){#rdv .rdv{grid-template-columns:1fr;grid-template-rows:60% 40%}#rdv .rdv-side{border-left:0;border-top:1px solid var(--rule)}}
+/* ===== 見やすさの調整（2026-12-21）：余白を詰め、見出しに帯を付ける ===== */
+main h2{border-left:6px solid var(--leaf);padding-left:12px;line-height:1.3;margin-bottom:8px}
+main > h3,main h3.rm-h,.sect > h3{background:#EAF1FB;border-left:5px solid var(--leaf);padding:7px 12px;border-radius:6px;font-size:16px;margin:22px 0 10px}
+.hero{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:4px 0 16px}
+.kpi{padding:12px 16px;gap:12px}
+.kpi .ic{width:40px;height:40px;border-radius:10px}
+.kpi .ic svg{width:21px;height:21px}
+.kpi .kv{font-size:30px}
+.svc{gap:12px;margin-bottom:16px}
+.svc > div{padding:0 16px 14px;gap:6px;overflow:hidden}
+.svc .row{margin:0 -16px 4px;padding:9px 16px;background:#EAF1FB;border-bottom:1px solid var(--rule)}
+.card{padding:0 18px 14px;gap:8px;overflow:hidden}
+.card .card-h{margin:0 -18px;padding:9px 16px;background:#EAF1FB;border-bottom:1px solid var(--rule)}
+.card.st-ng .card-h{background:#FDEEEB}
+.card.st-wait .card-h{background:#FDF5E6}
+.card .d{margin-top:0}
+.cards{gap:14px}
+.drop.big{padding:16px 20px!important;margin:0 0 16px}
+.drop.big .up{width:32px;height:32px;margin-bottom:4px}
+.drop.big strong{font-size:17px}
+.card .drop{padding:10px!important}
+.card .drop strong{font-size:13px}
+.card .lines{margin:0}
+@media (max-width:900px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .kv{font-size:26px}}
+/* ===== 色を減らす（2026-12-21）：面は白、色は意味のある所だけ ===== */
+main > h3,main h3.rm-h,.sect > h3{background:none;border-left:4px solid var(--leaf);border-radius:0;padding:1px 0 1px 10px;font-size:17px}
+.svc .row{background:#fff;border-bottom:1px solid #E3E8EF}
+.card .card-h,.card.st-ng .card-h,.card.st-wait .card-h{background:#fff;border-bottom:1px solid #E3E8EF}
+.infos{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin:0 0 16px}
+.infos .rd-cost{margin:0;background:#fff;border:1px solid var(--rule);border-left:4px solid var(--leaf);padding:8px 14px}
+.infos .rd-cost.mt-ok{border-left-color:#1E9E55}
+.infos .rd-cost.mt-top{border-left-color:var(--shu);background:#FFF5F3}
+.kpi.calm .ic{background:#EEF1F5;color:var(--muted)}
+.rd-cost:not(.rdtop){background:#fff}
+/* ===== 余白を詰める（2026-12-21） ===== */
+.top{padding:12px 28px 10px}
+.brand h1{font-size:26px}
+.notesw{margin-top:4px}
+.notesw button{padding:4px 14px;font-size:14px}
+.brand p{margin-top:3px}
+.statusbar{padding-top:4px;padding-bottom:4px}
+.wrap{grid-template-columns:220px minmax(0,1fr)}
+nav{padding:10px 8px}
+nav button{margin:0 0 4px;padding:6px 10px;font-size:13.5px}
+nav .ni{width:26px;height:26px}
+nav .ni svg{width:15px;height:15px}
+nav .sec{margin:10px 4px 4px}
+main{padding:16px 24px 40px}
+main h2{font-size:22px}
+main .lead{margin:0 0 12px}
+.hero{margin:0 0 12px;gap:10px}
+.kpi{padding:8px 14px}
+.kpi .kv{font-size:26px}
+.infos{margin:0 0 12px;gap:10px}
+.infos .rd-cost{padding:6px 12px}
+.svc{gap:10px;margin-bottom:12px}
+.svc > div{padding:0 12px 10px;gap:4px}
+.svc .row{margin:0 -12px 2px;padding:6px 12px}
+.svc .si{width:28px;height:28px;border-radius:8px}
+.drop.big{padding:10px 16px!important;margin:0 0 12px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.drop.big .up{width:26px;height:26px;margin:0}
+.drop.big strong{font-size:15px;margin:0}
+.drop.big > span:last-child{flex-basis:100%;font-size:12px}
+.cards{gap:10px}
+.card{padding:0 14px 10px;gap:6px}
+.card .card-h{margin:0 -14px;padding:6px 12px}
+.card-h .ci{width:30px;height:30px}
+.card .drop{padding:6px!important}
+.card .drop span{display:none}
+main > h3,main h3.rm-h,.sect > h3{margin:16px 0 8px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}.top{padding:10px 16px}main{padding:12px 14px 30px}}
+@media (max-width:700px){.brand h1{font-size:21px;letter-spacing:.06em}.brand h1 .h1sub{font-size:14px}.top{gap:8px}.tools{margin-top:-2px}
+ .statusbar{gap:2px 12px;padding:4px 14px}.statusbar .conn{font-size:11.5px}}
+/* ===== 見本に合わせた作り（2026-12-21）：濃い左メニュー・色の帯の数字・灰色の題の帯・詰めた表 ===== */
+nav{background:#1F2A3A;border-right:0}
+nav button{background:transparent;border:0;box-shadow:none;color:#E6ECF3;border-radius:6px}
+nav button:hover{background:rgba(255,255,255,.09);box-shadow:none;transform:none}
+nav button[aria-current="page"]{background:#2F7BD9;color:#fff;box-shadow:none}
+nav .ni{background:rgba(255,255,255,.08);color:#B9C7D8}
+nav .sec{color:#8FA3BD;border-color:#33415A}
+nav .navsub .dm{color:#7FD6A3}
+nav .tg.ng{color:#FF9A8C}nav .tg.wait{color:#F4C46A}
+nav .count.zero{color:#7E8DA2}
+.kpi.kpi2{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:8px;border:1px solid var(--rule);background:#fff;text-align:left}
+.kpi.kpi2 .kh{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px;font-weight:700;color:#fff;background:#1E9E55}
+.kpi.kpi2.hot .kh{background:#C8372D}
+.kpi.kpi2 .kh .ic{width:22px;height:22px;border-radius:5px;background:rgba(255,255,255,.2);color:#fff}
+.kpi.kpi2 .kh .ic svg{width:15px;height:15px}
+.kpi.kpi2 .kv{padding:6px 14px 8px;font-size:32px;text-align:right;color:#1E7A45}
+.kpi.kpi2.hot .kv{color:#C23A2B}
+.kpi.kpi2.hot{background:#fff}
+.svc > div{border-radius:8px!important}
+.svc .row{background:#3A4656;border-bottom:0}
+.svc .row b{color:#fff}
+.svc .si{background:rgba(255,255,255,.15)}
+.svc .led{background:rgba(255,255,255,.12);color:#fff}
+.card{border-radius:8px}
+.card .card-h,.card.st-ng .card-h,.card.st-wait .card-h{background:#3A4656;border-bottom:0}
+.card .card-h b{color:#fff}
+.card .card-h .ci,.card.st-ng .card-h .ci,.card.st-wait .card-h .ci{background:rgba(255,255,255,.15);color:#fff}
+.card.st-ng{border-top:4px solid var(--shu)}
+main > h3,main h3.rm-h,.sect > h3{background:#3A4656;color:#fff;border-left:0;border-radius:6px 6px 0 0;padding:6px 12px;font-size:15px;margin:16px 0 0}
+main > h3 + table,main h3.rm-h + table,main h3.rm-h + p + table,main h3.rm-h + .rm-scroll,.sect > h3 + table{border:1px solid var(--rule);border-top:0;background:#fff}
+main h3.rm-h + p.small{margin:0;padding:4px 12px;background:#fff;border:1px solid var(--rule);border-top:0;border-bottom:0}
+main > h3 .btn,.sect > h3 .btn{color:var(--ink);background:#fff;border-color:#fff;padding:2px 12px;font-size:12px;font-family:var(--gothic)}
+main > h3 span,main > h3 small,.sect > h3 span,.sect > h3 small{color:#C9D3DF}
+main > h3 .btn span,.sect > h3 .btn span{color:inherit}
+td{padding:6px 10px}
+th{padding:5px 10px}
+table{font-size:13.5px}
+@media (max-width:900px){nav{background:#1F2A3A}}
+/* 本文の幅は最大1600px（大きいモニターでは中央に寄せる） */
+main{padding-left:max(24px,calc((100% - 1600px) / 2));padding-right:max(24px,calc((100% - 1600px) / 2))}
+@media (max-width:900px){main{padding-left:14px;padding-right:14px}}
+.lk{margin:14px 0;border:1px solid var(--rule);border-radius:12px;background:#fff;padding:10px 14px}
+.lk summary{cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:10px}
+.lk-c{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:#FAFCFE}
+.lk-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.lk-c dl{display:grid;grid-template-columns:88px 1fr;gap:3px 8px;margin:0;font-size:12.5px}
+.lk-c dt{color:var(--faint)}.lk-c dd{margin:0}
+.lk-go{display:inline-block;margin-top:6px;font-size:12px;color:var(--leaf);cursor:pointer}
+/* はじめの設定・社員と権限・書き出しの入力欄（2026-12-28） */
+.setup-f label{display:block;margin:0 0 12px;font-weight:600}
+.setup-f label input[type=text],.setup-f label input[type=email],.setup-f label input[type=password],.setup-f label input[type=date],.setup-f label select,.setup-f label textarea{display:block;width:100%;max-width:520px;box-sizing:border-box;margin-top:4px;font-size:16px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;font-weight:400;background:#fff}
+.setup-f label textarea{min-height:72px}
+.setup-f .row{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 12px}
+.setup-f .row label{flex:0 1 220px}
+.setup-f label.inl{display:inline-flex;align-items:center;gap:6px;font-weight:400;flex:0 0 auto}
+.setup-f .go{padding:12px 22px;font-size:16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>コントロールパネル<span class="h1sub" id="h1sub">（経理ノート）</span></h1><div class="notesw" id="notesw" hidden><button id="swKeiri" aria-pressed="true">経理ノート</button><button id="swRoumu" aria-pressed="false">労務ノート</button></div><p id="sub"></p></div>
+  <label class="search" aria-label="検索">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" id="q" placeholder="処理・課題・資料をまとめて検索（例：アメックス、売掛金、1418）">
+  </label>
+  <div class="tools">
+    <button class="btn" id="btnExport">税理士用に書き出す</button>
+    <button class="btn ghost" id="btnOut" hidden>ログアウト</button>
+  </div>
+</header>
+<div class="statusbar"><span id="svcChips"></span><span class="conn" id="conn"><i></i><span></span></span></div>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<input type="file" id="picker" multiple hidden>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<dialog id="rdv"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="dirPicker" webkitdirectory multiple hidden>
+<script src="/vendor/d1shim.js"></script>
+<script>
+const SB_URL = location.origin;
+const SB_KEY = 'd1';   // Cloudflare の D1 を使う（d1shim.js）
+const sb = supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}});
+let D = {company:'', updatedAt:'', months:[], entries:[], proposals:[], rules:[], recon:[], advice:[], invoices:[], issues:[], chats:[]};
+let ITEMS = [];                      // [{key,name,desc,subs,files}]
+let ME = null;                       // {email, role}
+let view = 'home', curItem = null, curYm = '2026-09', upSub = {}, Q = '';
+const CUTOFF = Date.parse('2026-10-14T13:00:00+09:00');   // これより前の資料は処理済み扱い
+const LINK = {ok:false, st:null, busy:'', last:''};
+const yen = v => v==null||v==='' ? '—' : (Number(v)<0 ? '▲' + Math.abs(Number(v)).toLocaleString('ja-JP') : Number(v).toLocaleString('ja-JP'));
+const man = v => v==null ? '—' : (v<0?'▲':'') + (Math.abs(v)/10000).toLocaleString('ja-JP',{maximumFractionDigits:0}) + '万';
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const ymLabel = ym => (+ym.slice(5))+'月';
+const fileUrl = p => '#';   // 開くときに期限付きのURLを発行する
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2400); }
+
+/* ---------- 会社ごとの設定（初回設定で入れた値。settings の key） ----------
+   company・company_alias・fy_end_month・boss・soft・banks・cards・loans・setup_done
+   会社ごとの決まりは、はじめの設定から作る。 */
+const IS_GZ = () => false;   // 配布版：会社ごとの決まりはすべて「はじめの設定」から作る
+const reEsc = x => String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const CFG = {
+  company: () => D.company || '（会社名が未設定）',
+  boss: () => D.boss || '承認者',
+  soft: () => D.soft || '',
+  fyStartMonth: () => { const e=+D.fy_end_month; return e>=1&&e<=12 ? e%12+1 : 4; },
+  // 今日を含む期の初日（YYYY-MM-DD）
+  fyStart: (d) => { d=d||today(); const y=+d.slice(0,4), m=+d.slice(5,7), s=CFG.fyStartMonth(); return `${m>=s?y:y-1}-${String(s).padStart(2,'0')}-01`; },
+  fyEndLabel: () => { const e=+D.fy_end_month; return (e>=1&&e<=12?e:3)+'月末'; },
+  // 自社名の判定（自社が出した書類を外すため）
+  selfRe: () => { const ns=[D.company,...(D.company_alias||[])].map(x=>String(x||'').replace(/株式会社|有限会社|合同会社|（株）|\(株\)/g,'').trim()).filter(x=>x.length>=2);
+    return ns.length ? new RegExp(ns.map(reEsc).join('|'),'i') : /(?!)/; },
+};
+const SOFT_NAME = {mf:'マネーフォワード クラウド会計', yayoi:'弥生会計', freee:'freee会計', other:'そのほかの会計ソフト'};
+
+/* 口座ごとの照合（残高の照合の行を項目に振り分け） */
+const GZ_ACC = {bank:[], card:[], loan:[]};
+const ACC = new Proxy({}, {get:(_,k)=> IS_GZ() ? GZ_ACC[k] : ({bank:D.banks, card:D.cards, loan:D.loans}[k]||[])});
+function itemOf(e){
+  if(e.item) return e.item;
+  const t=(e.title||'')+(e.detail||'');
+  if(/補助金|中央会|ソフトウェア/.test(t)) return 'subsidy';
+  switch(e.part){
+    case '売上': return 'sales';
+    case '借入': return 'loan';
+    case '預金・カード': return /カード|アメックス|VISA|JAL/.test(t)?'card':'bank';
+    case '代表との精算': return 'card';
+    case '家賃': case '固定資産': case '請求書・証憑': case '経費': return 'pay';
+    default: return 'other';
+  }
+}
+const itemName = k => (ITEMS.find(i=>i.key===k)||{}).name || k;
+function fstat(f){ return f.status || '未処理'; }
+const allFiles = () => ITEMS.flatMap(i=>i.files.map(f=>({...f,item:i.key})));
+const todoFiles = () => allFiles().filter(f=>fstat(f)==='未処理').sort((a,b)=>b.mtime-a.mtime);
+const openIssues = () => D.issues.filter(x=>x.status!=='解決済');
+const pendingProps = () => D.proposals.filter(p=>p.status==='提案'||p.status==='確認待ち');
+
+/* ---------- 保存 ---------- */
+/* 画面のデータ（D）とデータベースの表の対応。 js名:列名 */
+const TBL = {
+  months:   {pk:'ym',   map:{ym:'ym',sales:'sales',ordinary:'ordinary',net:'net',status:'status'}},
+  entries:  {pk:'id',   map:{id:'id',date:'date',ym:'ym',item:'item',part:'part',title:'title',detail:'detail',journals:'journals',status:'status',decidedBy:'decided_by',decidedAt:'decided_at',from:'from_proposal'}},
+  proposals:{pk:'id',   map:{id:'id',date:'date',ym:'ym',item:'item',part:'part',title:'title',detail:'detail',proposal:'proposal',journals:'journals',status:'status',comment:'comment',decidedBy:'decided_by',decidedAt:'decided_at'}},
+  issues:   {pk:'id',   map:{id:'id',item:'item',title:'title',detail:'detail',status:'status',createdAt:'created_at',resolvedAt:'resolved_at',resolution:'resolution'}},
+  rules:    {pk:'id', auto:true, map:{id:'id',part:'part',text:'text'}},
+  recon:    {pk:'name', map:{name:'name',source:'source',balance:'balance',status:'status',asOf:'as_of'}},
+  advice:   {pk:'id', auto:true, map:{id:'id',date:'date',title:'title',body:'body'}},
+  invoices: {pk:'id', auto:true, map:{id:'id',date:'date',source:'source',vendor:'vendor',amount:'amount',regno:'regno',status:'status',journal:'journal',subject:'subject',files:'files',extId:'ext_id'}},
+  chats:    {pk:'id', auto:true, map:{id:'id',item:'item',from:'sender',text:'text',at:'created_at'}},
+};
+const SNAP = {};   // 最後に読み書きした時点の内容（変わった行だけ保存するため）
+const toRow = (t,o) => { const r={}; for(const [k,c] of Object.entries(TBL[t].map)){ if(o[k]!==undefined && o[k]!=='' ) r[c]=o[k]; else if(o[k]==='' ) r[c]=null; } if(TBL[t].auto && r.id==null) delete r.id; return r; };
+const fromRow = (t,r) => { const o={}; for(const [k,c] of Object.entries(TBL[t].map)){ if(r[c]!=null) o[k]=r[c]; } return o; };
+async function selAll(table, cols='*', order){
+  const out=[]; for(let off=0;;off+=1000){ let q=sb.from(table).select(cols).range(off,off+999); if(order) q=q.order(order); const {data,error}=await q; if(error) throw error; out.push(...data); if(data.length<1000) return out; }
+}
+const ORDER = {months:'ym', entries:'id', proposals:'id', issues:'id', rules:'id', recon:'name', advice:'id', invoices:'id', chats:'id'};
+async function loadAll(){
+  const tabs=ME&&ME.role==='staff'?[]:Object.keys(TBL);   // 資料を上げるだけの人は、記録の表を読まない
+  const res=await Promise.all([...tabs.map(t=>selAll(t,'*',ORDER[t])), selAll('settings'), selAll('files','*','uploaded_at'), tabs.length?selAll('sync_status'):Promise.resolve([])]);
+  tabs.forEach((t,i)=>{ D[t]=res[i].map(r=>fromRow(t,r)); SNAP[t]=new Map(D[t].map(o=>[String(o[TBL[t].pk]), JSON.stringify(toRow(t,o))])); });
+  const st=res[tabs.length]; st.forEach(s=>{ D[s.key]=s.value; }); SNAP.settings=JSON.stringify(settingsRow());
+  const files=res[tabs.length+1]; const sync={}; res[tabs.length+2].forEach(s=>{ sync[s.kind]={...(s.info||{}), at:s.at}; });
+  LINK.st={...(LINK.st||{}), sync};
+  ITEMS = itemDef().map(it=>({key:it.key,name:it.name,desc:it.desc,subs:it.subs.map(s=>s[0]),
+    files:files.filter(f=>f.item===it.key).map(f=>({path:f.path,name:f.name,sub:f.sub,size:f.size,mtime:Date.parse(f.uploaded_at),status:f.status,orig:f.orig_path,reading:f.reading||null}))}));
+}
+const settingsRow = () => ({company:D.company, term:D.term, yearNote:D.yearNote, updatedAt:D.updatedAt});
+async function save(logObj){
+  D.updatedAt = today();
+  if(!ME || !['owner','approver'].includes(ME.role)){ toast('閲覧のみの権限です'); return; }
+  try{
+    for(const t of Object.keys(TBL)){
+      const pk=TBL[t].pk, snap=SNAP[t]||new Map(), up=[], ins=[];
+      for(const o of D[t]){ const row=toRow(t,o); const k=o[pk]; const js=JSON.stringify(row);
+        if(k==null||k===''){ ins.push({o,row}); } else if(snap.get(String(k))!==js){ up.push(row); } }
+      if(up.length){ const {error}=await sb.from(t).upsert(up,{onConflict:pk}); if(error) throw error; }
+      for(const x of ins){ const {data,error}=await sb.from(t).insert(x.row).select(pk).single(); if(error) throw error; x.o[pk]=data[pk]; }
+      SNAP[t]=new Map(D[t].map(o=>[String(o[pk]), JSON.stringify(toRow(t,o))]));
+    }
+    const s=settingsRow(); if(ME.role==='owner' && JSON.stringify(s)!==SNAP.settings){ const {error}=await sb.from('settings').upsert(Object.entries(s).map(([key,value])=>({key,value})),{onConflict:'key'}); if(error) throw error; SNAP.settings=JSON.stringify(s); }
+    if(logObj) await sb.from('activity_log').insert({actor:ME.email, data:logObj});
+  }catch(e){ toast('保存できませんでした：'+(e.message||e)); }
+}
+async function loadItems(){ try{ await loadAll(); }catch(e){ toast('読み込めませんでした：'+(e.message||e)); } try{ if(MT.jn) mtCalc(); else if(ME&&ME.role!=='staff'&&!MT.err&&!MT.loading) setTimeout(loadMT,0); }catch(e){} }
+async function openFile(path, w){
+  const {data,error}=await sb.storage.from('docs').createSignedUrl(path, 300);
+  if(error){ w&&w.close(); toast('開けませんでした：'+error.message); return; }
+  w ? (w.location=data.signedUrl) : window.open(data.signedUrl,'_blank','noopener');
+}
+
+/* 項目と保存先。folder は移行元（PCの決算資料フォルダ）での場所 */
+const GZ_ITEM_DEF = [];
+// 項目（口座・カード・借入先は設定から作る）
+function genItemDef(){
+  const L=(a,dflt)=> (a&&a.length? a:[dflt]).map(x=>[x,x]);
+  return [
+    {key:'bank',name:'銀行関連',desc:'通帳・取引明細・CSV',subs:L(D.banks,'銀行')},
+    {key:'card',name:'クレジットカード関連',desc:'利用明細・CSV',subs:L(D.cards,'カード')},
+    {key:'loan',name:'融資関連',desc:'返済明細表・金銭消費貸借契約書',subs:L(D.loans,'借入')},
+    {key:'subsidy',name:'補助金関連',desc:'交付決定通知・実績報告・入金の資料',subs:[['補助金','補助金']]},
+    {key:'sales',name:'売上の資料',desc:'売上の報告・精算書',subs:[['売上報告','売上報告']]},
+    {key:'pay',name:'支払関連の画像・PDF',desc:'請求書・領収書・海外サービスのインボイス・契約書',subs:[['請求書','請求書'],['領収書','領収書'],['海外サービス','海外サービス'],['税金・保険など','税金・保険など'],['契約書・覚書','契約書・覚書']]},
+    {key:'other',name:'その他の資料',desc:'上のどれにも当てはまらない資料',subs:[['その他','その他']]},
+  ];
+}
+const itemDef = () => IS_GZ() ? GZ_ITEM_DEF : genItemDef();
+const UPLOAD_EXT = ['.pdf','.png','.jpg','.jpeg','.heic','.gif','.webp','.csv','.xlsx','.xls','.xlsm','.docx','.doc','.txt','.zip'];
+const CTYPE = {'.pdf':'application/pdf','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.webp':'image/webp','.heic':'image/heic','.csv':'text/csv','.txt':'text/plain','.zip':'application/zip',
+  '.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.xls':'application/vnd.ms-excel','.xlsm':'application/vnd.ms-excel.sheet.macroEnabled.12','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.doc':'application/msword'};
+const extOf = n => ((n.match(/\.[^.]+$/)||[''])[0]).toLowerCase();
+/* ---------- 読み取り（Gemini）：アップした領収書・請求書を1枚ずつ順番に読む ---------- */
+const READ_EXT=['.pdf','.png','.jpg','.jpeg','.webp','.heic','.gif'];
+let READQ=[], READING=false, READ_DONE=0;
+async function readOne(path){
+  const r=await fetch('/api/read',{method:'POST',headers:{...(await authHdr()),'Content-Type':'application/json'},body:JSON.stringify({path})});
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||r.status); return j;
+}
+async function runReadQ(){
+  if(READING||!READQ.length) return; READING=true; READ_DONE=0; let ng=0; const total=READQ.length;
+  while(READQ.length){ const p=READQ.shift(); toast(`読み取り中… 残り ${READQ.length+1}件`);
+    try{ await readOne(p); READ_DONE++; }catch(e){ ng++; } }
+  READING=false; await loadItems(); render(); toast(`${READ_DONE}件を読み取りました${ng?`（${ng}件は読めませんでした）`:''}。「読み取りの確認」で見比べてください`);
+}
+
+/* 1件アップ：保存場所の名前は英数字だけ（日本語のファイル名は name に残す） */
+async function putFile(item, sub, file, opt={}){
+  const ext=extOf(file.name);
+  if(!UPLOAD_EXT.includes(ext)) throw new Error('この種類はアップできません（PDF・画像・CSV・Excel・Wordなど）');
+  if(file.size>50*1024*1024) throw new Error('50MBを超えています');
+  const when=opt.mtime?new Date(opt.mtime):new Date();
+  const path=`${item}/${when.toISOString().slice(0,7)}/${crypto.randomUUID()}${ext}`;
+  const {error}=await sb.storage.from('docs').upload(path, file, {contentType:CTYPE[ext]||'application/octet-stream', upsert:false});
+  if(error) throw new Error(error.message);
+  const row={path,item,sub,name:file.name.replace(/[\\/:*?"<>|\r\n\t]+/g,'_').slice(0,200),size:file.size,uploaded_at:when.toISOString(),status:opt.status||'未処理'};
+  if(opt.orig) row.orig_path=opt.orig;
+  const r2=await sb.from('files').insert(row); if(r2.error) throw new Error(r2.error.message);
+  if(READ_EXT.includes(ext) && !opt.noread) READQ.push(path);
+  return row;
+}
+
+/* ---------- ナビ ---------- */
+function renderNav(){
+  const n1=pendingProps().length, n3=openIssues().length;
+  const cur=k=>(view==='item'?'item:'+curItem:view)===k?'aria-current="page"':'';
+  const b=(k,l,c)=>`<button data-v="${k}" ${cur(k)}><span class="nl"><span class="ni">${ico(k)}</span>${l}</span>${c!=null?`<span class="count ${c?'':'zero'}">${c}</span>`:''}</button>`;
+  if(isRM()){ document.getElementById('nav').innerHTML =
+    b('roumu','労務のトップ',D.roumu?rmPress().length:null) + b('rmyear','1年の予定表') +
+    `<div class="sec">給与と従業員</div>` + b('rmpay','給与の比べ表') + b('rmemp','従業員') +
+    `<div class="sec">届出と準備</div>` + b('rmco','会社の届出・取り決め') + b('online','オンライン申請の準備',D.roumu?RM_ONLINE.filter(x=>rmOnSt(x.id)!=='済').length:null) +
+    `<div class="sec">記録</div>` + b('rmlog','労務の履歴');
+    document.querySelectorAll('#nav button').forEach(x=>x.onclick=()=>go(x.dataset.v)); return; }
+  if(ME&&ME.role==='staff'){ document.getElementById('nav').innerHTML = b('staffup','資料を上げる'); document.querySelectorAll('#nav button').forEach(x=>x.onclick=()=>go(x.dataset.v)); return; }
+  document.getElementById('nav').innerHTML =
+    b('home','コントロールセンター') + b('analysis','分析') + b('zeimu','税金の予定',D.roumu?rmSoon('会計').length:null) +
+    `<div class="sec">項目ごとの状況</div>` +
+    ITEMS.map(i=>{ const r=report(i.key); return `<button data-v="item:${i.key}" ${cur('item:'+i.key)}><span class="nitem"><span class="ni">${ico(i.key)}</span><span>${esc(i.name)}<span class="navsub"><span class="dm">${r.short}</span>${r.tag?`<span class="tg ${r.level}">${esc(r.tag)}</span>`:''}</span></span></span></button>`; }).join('') +
+    `<div class="sec">記録</div>` + b('proposals','決裁待ち',n1) + b('issues','課題',n3) + b('todo','未処理の資料',todoFiles().length) + b('reading','読み取りの確認',readFiles().filter(f=>!rdDone(f)).length) + b('match','入出金の照合',MT.alerts==null?null:MT.alerts) + b('history','処理の履歴') + b('rules','決めごと') +
+    (ME&&['owner','approver'].includes(ME.role)?`<div class="sec">設定</div>` + b('export','会計ソフトに書き出す') + (ME.role==='owner'?b('members','社員と権限'):''):'');
+  document.querySelectorAll('#nav button').forEach(x=>x.onclick=()=>go(x.dataset.v));
+}
+function setView(v){ if(v.startsWith('item:')){ view='item'; curItem=v.slice(5); } else { view=v; curItem=null; } }
+function go(v, push=true){ Q=''; document.getElementById('q').value=''; const cur=view==='item'?'item:'+curItem:view;
+  if(push && v!==cur) history.pushState({v},'', v==='home'?location.pathname:'#'+v);
+  setView(v); render(); window.scrollTo(0,0); }
+window.addEventListener('popstate',e=>{ const v=(e.state&&e.state.v)||(location.hash?decodeURIComponent(location.hash.slice(1)):'home'); go(v,false); });
+const RMV=['roumu','rmyear','rmpay','rmemp','rmco','rmlog','online'];
+const isRM=()=>RMV.includes(view);
+function backBar(){ if(view==='home'||view==='roumu'||view==='staffup') return ''; return isRM()?`<div class="backbar"><button class="btn" id="btnBack">← 戻る</button><button class="btn ghost" data-go="roumu">労務のトップへ</button></div>`:`<div class="backbar"><button class="btn" id="btnBack">← 戻る</button><button class="btn ghost" data-go="home">コントロールセンターへ</button></div>`; }
+
+/* ---------- 連携と状況の判定 ---------- */
+const SVC = {mf:'マネーフォワード会計', invoice:'クラウド請求書', zoho:'Zoho Mail'};
+const GZ_CONN = {bank:['mf'], card:['mf'], loan:['mf'], subsidy:['mf'], sales:['mf','invoice'], pay:['zoho','mf'], other:[]};
+// つなぐ外部サービス：マネーフォワードを使うときだけ（弥生・freee などは CSV で読み込む）
+const SVCS = () => IS_GZ() ? ['mf','invoice','zoho'] : CFG.soft()==='mf' ? ['mf'] : [];
+const CONN = new Proxy({}, {get:(_,k)=> (GZ_CONN[k]||[]).filter(x=>SVCS().includes(x))});
+const svcOn = k => !!(LINK.st && LINK.st[k]);
+const svcSync = k => (LINK.st && LINK.st.sync && LINK.st.sync[k]) || null;
+const ago = iso => { if(!iso) return '未取り込み'; const d=new Date(iso); const days=Math.floor((Date.now()-d)/864e5); return (days<=0?'今日':days===1?'昨日':days+'日前')+' '+d.toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}); };
+function closedMonth(){ const lastOk = D.recon.filter(r=>/一致/.test(r.status)).map(r=>r.asOf).sort()[0]; return lastOk?lastOk.slice(0,7):null; }
+function report(key){
+  const it=ITEMS.find(i=>i.key===key)||{files:[]}; const ng=[], wait=[], ok=[], info=[], tags=[];
+  // 連携
+  (CONN[key]||[]).forEach(k=>{ const s=svcSync(k);
+    if(!svcOn(k)){ ng.push(`${SVC[k]}が未接続です`); tags.push(`${SVC[k]}未接続`); }
+    else if(!s){ wait.push(`${SVC[k]}からまだ取り込んでいません`); tags.push(`${SVC[k]}未取込`); }
+    else { const days=Math.floor((Date.now()-new Date(s.at))/864e5); (days>7?wait:ok).push(`${SVC[k]}：最終取り込み ${ago(s.at)}`); if(days>7) tags.push(`${SVC[k]} ${days}日取込なし`); } });
+  // 照合
+  const accs=(ACC[key]||[]).map(n=>D.recon.find(r=>r.name===n)).filter(Boolean);
+  if(accs.length){ const bad=accs.filter(r=>!/一致/.test(r.status)); const m=closedMonth();
+    if(bad.length){ ng.push(`帳簿と一致していない口座：${bad.map(r=>r.name).join('、')}`); tags.push(`不一致の口座 ${bad.length}件`); }
+    else ok.push(`${accs.length}件すべて ${m?ymLabel(m)+'末':''}まで資料と帳簿が一致`); }
+  // 未処理の資料
+  const t=it.files.filter(f=>fstat(f)==='未処理'); if(t.length) tags.push(`未処理の資料 ${t.length}件`); if(t.length) wait.push(`未処理の資料 ${t.length}件（${t.slice(0,2).map(f=>f.name).join('、')}${t.length>2?' ほか':''}）`);
+  // 課題
+  const iss=D.issues.filter(x=>x.item===key&&x.status!=='解決済'); if(iss.length) tags.push(`課題 ${iss.length}件`); if(iss.length) ng.push(`未解決の課題 ${iss.length}件：${iss.map(x=>x.title).join('、')}`);
+  // 項目ごとの確認
+  if(key==='pay'){ const z=D.invoices.filter(i=>i.source==='Zoho'&&/未照合/.test(i.status)).length; if(z) info.push(`Zohoから取り込んだ請求書 ${z}件は、仕訳との紐づけ確認がまだです（支払いは銀行・カードの照合で計上済み）`); }
+  if(key==='sales'){ const s=svcSync('invoice'); if(s&&s.unbooked&&s.unbooked.length){ const sum=s.unbooked.reduce((a,b)=>a+Number(b.total||0),0); info.push(`入金待ちの請求書 ${s.unbooked.length}件・計${yen(sum)}円（期日 ${[...new Set(s.unbooked.map(b=>String(b.due).slice(5)))].join('・')}）`); } }
+  const level = ng.length?'ng':wait.length?'wait':'ok';
+  const dm=doneMonth(key);
+  const short = dm?ymLabel(dm)+'分まで完了':'完了した月なし';
+  const tag = tags.length ? tags[0] + (tags.length>1?` ほか${tags.length-1}`:'') : '';
+  const label = (dm?`${ymLabel(dm)}分まで完了しています。`:'完了している月はまだありません。') + (dm?`${ymLabel(nextYm(dm))}分は月が締まってから処理します。`:'') + (ng.length?'確認が必要なことがあります。':wait.length?'終わっていない作業があります。':'');
+  return {level, short, tag, label, ng, wait, ok, info};
+}
+function doneMonth(key){
+  const accs=(ACC[key]||[]).map(n=>D.recon.find(r=>r.name===n)).filter(Boolean);
+  if(accs.length){ if(accs.some(r=>!/一致/.test(r.status))) return null; return accs.map(r=>r.asOf.slice(0,7)).sort()[0]; }
+  const c=D.months.filter(m=>/^締め済/.test(m.status||'')).map(m=>m.ym).sort(); return c.length?c[c.length-1]:null;
+}
+function nextYm(ym){ let [y,m]=ym.split('-').map(Number); m++; if(m>12){m=1;y++;} return y+'-'+String(m).padStart(2,'0'); }
+
+/* ---------- コントロールセンター ---------- */
+const V = {};
+const ICO={
+ bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+ card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+ loan:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 9.5c0-1.2 1.1-2 2.5-2s2.5.8 2.5 2-1.1 1.7-2.5 2-2.5.8-2.5 2 1.1 2 2.5 2 2.5-.8 2.5-2"/>',
+ subsidy:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>',
+ sales:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ pay:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/>',
+ other:'<path d="M3 7h6l2 2h10v10H3z"/>',
+ todo:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 13l2 2 4-4"/>',
+ prop:'<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>',
+ issue:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+ home:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ analysis:'<path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/>',
+ proposals:'<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>',
+ issues:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+ reading:'<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 9h8M8 12h8M8 15h5"/>',
+ match:'<path d="M4 8h12l-3-3M20 16H8l3 3"/>',
+ history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ rules:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+ mf:'<path d="M4 19V8l8-4 8 4v11M9 19v-6h6v6"/>',
+ invoice:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ zoho:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ gmail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ up:'<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
+ cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ zeimu:'<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 11h6M9 15h3"/><circle cx="16" cy="16" r="0.6"/>',
+ online:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8 10l3 3 5-5"/>',
+ roumu:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 6h5M16 10h5M17.5 14h3.5"/>',
+ rmyear:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ rmpay:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ rmemp:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>',
+ rmco:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+ rmlog:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ pic:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]||ICO.other}</svg>`;
+/* ---------- スマホ：撮影してアップ（領収書は「支払関連 → 領収書」に入れ、そのまま読み取る） ---------- */
+let MOB={busy:false, log:[]};
+function mobHtml(){
+  if(!ME||ME.role!=='owner') return '';
+  return `<div class="mob"><h3>領収書をスマホから入れる</h3><p>撮った写真はそのままアップされ、読み取って「読み取りの確認」に並びます。</p>
+  <button class="mb cam" id="mobCam" ${MOB.busy?'disabled':''}>${ico('cam')}${MOB.busy?'アップ中…':'撮影する'}</button>
+  <button class="mb lib" id="mobLib" ${MOB.busy?'disabled':''}>${ico('pic')}写真を選ぶ（何枚でも）</button>
+  <input type="file" id="mobCamIn" accept="image/*" capture="environment" hidden>
+  <input type="file" id="mobLibIn" accept="image/*,application/pdf" multiple hidden>
+  ${MOB.log.length?`<ul>${MOB.log.slice(0,8).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`;
+}
+// 写真を長い辺2400pxまでのJPEGに縮める（読み取りに十分な大きさ・アップを速く）。縮められない形式はそのまま
+async function shrink(f){
+  if(!/^image\//.test(f.type)||/gif/.test(f.type)) return f;
+  try{ const bm=await createImageBitmap(f,{imageOrientation:'from-image'}); const k=Math.min(1,2400/Math.max(bm.width,bm.height));
+    if(k===1&&f.size<2.5e6&&/jpe?g/.test(f.type)) return f;
+    const c=document.createElement('canvas'); c.width=Math.round(bm.width*k); c.height=Math.round(bm.height*k);
+    c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85)); if(!b) return f;
+    const base=(f.name||'photo').replace(/\.[^.]+$/,''); return new File([b],base+'.jpg',{type:'image/jpeg'});
+  }catch(e){ return f; }
+}
+async function mobUpload(files){
+  if(!files.length||MOB.busy) return; MOB.busy=true; render(); let ok=0;
+  const stamp=()=>{ const d=new Date(Date.now()+9*3600e3).toISOString(); return d.slice(0,10).replace(/-/g,'')+'_'+d.slice(11,19).replace(/:/g,''); };
+  for(const [n,f0] of files.entries()){
+    try{ let f=await shrink(f0);
+      if(!f.name||/^(image|IMG_|PXL_|DSC|photo)/i.test(f.name)) f=new File([f],`領収書_${stamp()}${files.length>1?'_'+(n+1):''}${extOf(f.name||'.jpg')||'.jpg'}`,{type:f.type});
+      await putFile('pay','領収書',f); ok++; MOB.log.unshift(`<span class="badge ok">アップ済</span> ${esc(f.name)}`);
+    }catch(e){ MOB.log.unshift(`<span style="color:var(--shu)">失敗：${esc(f0.name||'写真')}（${esc(e.message)}）</span>`); }
+  }
+  if(ok) await sb.from('activity_log').insert({actor:ME.email,data:{type:'スマホからアップ',count:ok}});
+  MOB.busy=false; await loadItems(); render(); if(ok) toast(`${ok}枚アップしました。読み取ります`); runReadQ();
+}
+V.staffup = () => `<h2>資料を上げる</h2><p class="lead">${esc(CFG.company())}の経理に使う資料（領収書・請求書・明細など）を上げてください。上げた資料はAIが読み取り、担当の人が確かめます。</p>
+  <div class="drop big" id="bigDrop" tabindex="0" role="button"><span class="up">${ico('up')}</span><strong>ここに資料をまとめてドラッグ</strong><span>クリックでも選べます。ファイル名から項目を自動で振り分け、確認してからアップします。</span></div>
+  <div id="stage">${stageHtml()}</div>`;
+V.home = () => {
+  const svcBox = k => { const s=svcSync(k); const on=svcOn(k);
+    const btn = {mf:['btnMf','最新の仕訳を取り込む'], invoice:['btnIv','請求書を取り込んで照合'], zoho:['btnZo','請求書メールを取り込む（Gmail転送分も含む）'], gmail:['btnGm','海外サブスクのインボイスを取り込む']}[k];
+    const detail = !s?'' : k==='mf'?`仕訳 ${Number(s.journals||0).toLocaleString()}件`: (k==='zoho'||k==='gmail')?`保存した請求書 ${s.total??'—'}件`:`請求書 ${s.count}件・入金待ち ${(s.unbooked||[]).length}件`;
+    return `<div><div class="row"><b><span class="si">${ico(k)}</span>${SVC[k]}</b><span class="led ${on?'on':'off'}"><i></i>${on?'接続中':'未接続'}</span></div>
+      <span class="small">最終取り込み：${ago(s&&s.at)}${detail?'・'+detail:''}</span>
+      <div><button class="btn primary" id="${btn[0]}" ${on&&!LINK.busy&&ME&&ME.role==='owner'?'':'disabled'}>${LINK.busy===k?'取り込み中…':btn[1]}</button></div></div>`; };
+  const cards = ITEMS.map(i=>{ const r=report(i.key); const sub=upSub[i.key]||i.subs.filter(s=>!s.startsWith('Zoho'))[0];
+    const conns=(CONN[i.key]||[]).map(k=>`<li><span class="k">${SVC[k]}</span><span>${svcOn(k)?(svcSync(k)?ago(svcSync(k).at):'未取り込み'):'未接続'}</span></li>`).join('');
+    const t=i.files.filter(f=>fstat(f)==='未処理').length;
+    return `<section class="card st-${r.level}">
+      <div class="card-h"><span class="ci">${ico(i.key)}</span><b>${esc(i.name)}</b><span class="badge ok">${r.short}</span></div>${r.tag?`<div class="tg ${r.level}" style="margin-top:-4px">要対応：${esc(r.tag)}</div>`:''}
+      <div class="d">${esc(i.desc)}</div>
+      ${i.subs.filter(s=>!s.startsWith('Zoho')).length>1?`<select data-subsel="${i.key}" aria-label="保存先">${i.subs.filter(s=>!s.startsWith('Zoho')).map(s=>`<option ${s===sub?'selected':''}>${esc(s)}</option>`).join('')}</select>`:''}
+      <div class="drop" data-drop="${i.key}" tabindex="0" role="button"><strong>ファイルをドラッグしてアップ</strong><span>クリックでも選べます</span></div>
+      <ul class="up-list" data-uplist="${i.key}"></ul>
+      <ul class="lines">${conns}<li><span class="k">資料</span><span>${i.files.length}件${t?`（<span style="color:var(--shu)">未処理 ${t}</span>）`:''}</span></li></ul>
+      <div class="more"><a data-go="item:${i.key}">状況を見る →</a></div></section>`; }).join('');
+  const kpi=(ic,label,n,go)=>`<button class="kpi kpi2 ${n?'hot':'calm'}" data-go="${go}"><span class="kh"><span class="ic">${ico(ic)}</span>${label}</span><span class="kv">${n}<small>件</small></span></button>`;
+  return `${mobHtml()}<div class="cc-head"><div><h2>コントロールセンター</h2><p class="lead" style="margin:0">資料のアップロードと、外部サービスとの連携をここでまとめて行います。</p></div>
+    </div>
+  <div class="hero">${kpi('todo','未処理の資料',todoFiles().length,'todo')}${kpi('prop','決裁待ち',pendingProps().length,'proposals')}${kpi('issue','未解決の課題',openIssues().length,'issues')}${D.roumu?kpi('zeimu','税金：30日以内の期限',rmSoon('会計').length,'zeimu'):''}</div>
+  <div class="infos">${(()=>{ const c=rdCostSum(); return c.n?`<div class="rd-cost rdtop" data-go="reading"><span>領収書の読み取り費用</span><b>今月 ${c.mn}枚・${yenS(c.month)}</b><span>1枚あたり ${yenS(c.total/c.n)}</span><span>合計 ${c.n}枚・${yenS(c.total)}</span></div>`:''; })()}
+  ${(()=>{ if(!MT.A) return ''; const hold=[...MT.A,...MT.B].filter(x=>x.st==='hold').length; if(!MT.alerts&&!hold) return ''; return `<div class="rd-cost rdtop ${MT.alerts?'mt-top':'mt-ok'}" data-go="match"><span>入出金の照合</span><b>要確認 ${MT.alerts}件</b>${hold?`<span>保留 ${hold}件</span>`:''}<span>${MT.alerts?'入金のない請求書・払っていない請求書があります（押すと一覧）':'押すと一覧'}</span></div>`; })()}</div>
+  ${migBox()}<div class="svc">${SVCS().map(svcBox).join('')}</div>
+  ${linksHtml()}
+  ${LINK.last?`<div class="note">${LINK.last}</div>`:''}
+  <div class="drop big" id="bigDrop" tabindex="0" role="button"><span class="up">${ico('up')}</span><strong>ここに資料をまとめてドラッグ</strong><span>銀行・カード・融資・補助金・売上・支払・その他、どの資料でも一度に入れられます。ファイル名から項目を自動で振り分け、確認してからアップします。</span></div>
+  <div id="stage">${stageHtml()}</div>
+  <div class="cards">${cards}</div>`;
+};
+
+/* ---------- 連携の仕組み（トップに出す一覧） ---------- */
+const LINKS_ALL=[
+ {k:'mf',name:'マネーフォワード会計',how:'APIキー（マネーフォワードの「API連携」で発行）と事業者コード',key:'サーバー（Cloudflare）の中だけ。画面やGitHubには出さない',when:'毎朝6時に自動。トップのボタンでもすぐ取り込める',can:'仕訳・試算表の読み取り。Claudeの窓口から仕訳の作成・修正、領収書や請求書の添付',cant:'仕訳の削除'},
+ {k:'invoice',name:'マネーフォワード クラウド請求書',how:'一度の許可（OAuth）。許可の鍵は自動で更新される',key:'サーバー（Cloudflare）の中だけ',when:'毎朝6時に自動（会計の取り込みのあと）',can:'出した請求書の読み取りと、入金との照合',cant:'請求書の作成・送信'},
+ {k:'zoho',name:'Zoho Mail',how:'一度の許可（OAuth）。許可の鍵は自動で更新される',key:'サーバー（Cloudflare）の中だけ',when:'毎朝6時に自動。トップのボタンでもすぐ取り込める',can:'件名や添付に「請求書」「領収書」などがあるメールのPDFを、経理ノートに保存',cant:'メールの送信・削除'},
+ {name:'読み取り（Gemini）',how:'Google の APIキー',key:'サーバー（Cloudflare）の中だけ',when:'資料をアップしたとき、1件ずつ',can:'領収書・請求書の日付・支払先・金額・登録番号を読む',cant:'仕訳を決めること（決裁は社長）',go:'reading'},
+ {name:'読み取りの確かめ（Claude）',how:'Anthropic の APIキー（この会社の組織）',key:'サーバー（Cloudflare）の中だけ',when:'読み取りのあと、もう一度確かめるとき',can:'Geminiの読み取りが合っているかを確かめる',cant:'仕訳を決めること',go:'reading'},
+ {name:'Claude（経理担当）の窓口',how:'合言葉（サーバーでは暗号にした形で確かめる）',key:'合言葉はClaudeの作業場所だけ',when:'Claudeが経理の作業をするとき',can:'データの読み取り、処理の記録、資料の保存、マネーフォワードの仕訳の作成・修正',cant:'データや仕訳の削除'},
+ {name:'データの置き場（Supabase）',how:'ログイン（Googleかメールのリンク）',key:'見るのは登録したメンバー、書き込みは社長だけ（行ごとの制限）',when:'いつも',can:'資料・処理の履歴・課題・決めごと・労務の予定を保存',cant:'登録していない人が見ること'},
+ {name:'マネーフォワード クラウド給与',how:'外からつなぐ窓口（API）がないため、ClaudeがChromeの画面を操作する',key:'ログインは社長',when:'毎月の給与計算と年末調整のとき',can:'勤怠の入力・計算・年末調整の入力',cant:'「確定」を押すこと（社長が押す）',go:'roumu'},
+ {name:'e-Tax・eLTAX・e-Gov',how:'利用者IDとマイナンバーカード（GビズID）',key:'暗証番号は社長だけが入れる',when:'申告・届出・納付のとき',can:'書類を作って送る手前までをClaudeが用意',cant:'電子署名と送信（社長が行う）',go:'online'}
+];
+function linksHtml(){
+  // ほかの会社は、つないでいる物（設定した会計ソフト）と読み取りだけを出す
+  const LINKS_INFO = IS_GZ() ? LINKS_ALL : LINKS_ALL.filter(x => x.k ? SVCS().includes(x.k) : /読み取り/.test(x.name));
+  return `<details class="lk" open><summary><b>連携の仕組み</b><span class="small">外部サービスとどうつながっているか（${LINKS_INFO.length}つ）</span></summary><div class="lk-grid">${LINKS_INFO.map(x=>{ const led=x.k?`<span class="led ${svcOn(x.k)?'on':'off'}"><i></i>${svcOn(x.k)?'接続中':'未接続'}</span>`:'';
+    return `<section class="lk-c"><div class="lk-h"><b>${esc(x.name)}</b>${led}</div><dl>
+      <dt>つなぎ方</dt><dd>${esc(x.how)}</dd><dt>鍵の置き場</dt><dd>${esc(x.key)}</dd><dt>動くとき</dt><dd>${esc(x.when)}</dd><dt>できること</dt><dd>${esc(x.can)}</dd><dt>しないこと</dt><dd>${esc(x.cant)}</dd>
+      ${x.k&&svcSync(x.k)?`<dt>最終取り込み</dt><dd>${ago(svcSync(x.k).at)}</dd>`:''}</dl>${x.go?`<a class="lk-go" data-go="${x.go}">開く →</a>`:''}</section>`; }).join('')}</div></details>`;
+}
+/* ---------- 項目ごとの状況ページ ---------- */
+V.item = () => {
+  const it=ITEMS.find(i=>i.key===curItem); if(!it) return '<div class="empty-state">項目が見つかりません。</div>';
+  const r=report(it.key);
+  const rep=`<div class="report ${r.level}"><h3><span class="badge ok">${r.short}</span>${r.label}</h3><ul>
+    ${r.ng.map(x=>`<li style="color:var(--shu)">${esc(x)}</li>`).join('')}${r.wait.map(x=>`<li style="color:var(--amber)">${esc(x)}</li>`).join('')}${r.ok.map(x=>`<li>${esc(x)}</li>`).join('')}${r.info.map(x=>`<li class="small">${esc(x)}</li>`).join('')}</ul></div>`;
+  const conns=(CONN[it.key]||[]);
+  const connTbl = conns.length?`<div class="sect"><h3>連携状況</h3><table><thead><tr><th>サービス</th><th>状態</th><th>最終取り込み</th><th>内容</th></tr></thead><tbody>${conns.map(k=>{ const s=svcSync(k);
+      const det=!s?'—':k==='mf'?`仕訳 ${Number(s.journals||0).toLocaleString()}件（${esc(s.start)}〜${esc(s.end)}）`:(k==='zoho'||k==='gmail')?`請求書PDF ${s.total??'—'}件を保存・今回の新着 ${s.new}件`:`請求書 ${s.count}件を照合・入金待ち ${(s.unbooked||[]).length}件`;
+      return `<tr><td>${SVC[k]}</td><td><span class="led ${svcOn(k)?'on':'off'}"><i></i>${svcOn(k)?'接続中':'未接続'}</span></td><td class="small">${ago(s&&s.at)}</td><td class="small">${det}</td></tr>`; }).join('')}</tbody></table></div>`:'';
+  const accs=(ACC[it.key]||[]).map(n=>D.recon.find(x=>x.name===n)).filter(Boolean); const months=D.months.map(m=>m.ym);
+  const grid = accs.length?`<div class="sect"><h3>処理状況（月ごとの照合）</h3><table class="grid"><thead><tr><th>口座</th>${months.map(ym=>`<th>${ymLabel(ym)}</th>`).join('')}<th class="r">残高</th></tr></thead><tbody>
+     ${accs.map(x=>{ const ok=/一致/.test(x.status)?x.asOf.slice(0,7):''; return `<tr><td>${esc(x.name.replace('（未払金）',''))}</td>${months.map(ym=>`<td>${ok&&ym<=ok?'<span class="dot ok" title="完了">✓</span>':'<span class="dot no" title="未完了"></span>'}</td>`).join('')}<td class="r num">${yen(x.balance)}</td></tr>`; }).join('')}</tbody></table><p class="small">✓ 完了（資料と帳簿の残高が一致）　○ 未完了</p></div>`:'';
+  const files=it.files.slice().sort((a,b)=>b.mtime-a.mtime); const bySub=it.subs.map(s=>({s,f:files.filter(x=>x.sub===s)})).filter(g=>g.f.length);
+  const ents=D.entries.filter(e=>itemOf(e)===it.key).sort((a,b)=>b.date.localeCompare(a.date));
+  const iss=D.issues.filter(x=>x.item===it.key).sort((a,b)=>(a.status==='解決済')-(b.status==='解決済')||b.createdAt.localeCompare(a.createdAt));
+  const extra = it.key==='pay'?payExtra(): it.key==='sales'?salesExtra():'';
+  const lim=g=>g.s.startsWith('Zoho')?8:30;
+  const left = `<h2>${esc(it.name)}</h2><p class="lead">${esc(it.desc)}</p>${rep}${connTbl}${grid}${extra}
+  <div class="sect"><h3>不備・確認事項<button class="btn" data-addissue="${it.key}">追加</button></h3>${iss.length?iss.map(issueCard).join(''):'<p class="small">ありません。</p>'}</div>
+  <div class="sect"><h3>資料<span class="small" style="font-family:var(--gothic)">${files.length}件</span></h3>${bySub.length?bySub.map(g=>`<p class="small" style="margin:14px 0 4px"><b>${esc(g.s)}</b>　${g.f.length}件</p><table><tbody>${g.f.slice(0,lim(g)).map(fileRow).join('')}</tbody></table>${g.f.length>lim(g)?`<p class="small">ほか ${g.f.length-lim(g)}件（上の検索で探せます）</p>`:''}`).join(''):'<div class="empty-state">まだ資料はありません。コントロールセンターからアップしてください。</div>'}</div>
+  <div class="sect"><h3>処理の履歴</h3>${ents.length?entryTable(ents):'<p class="small">記録はまだありません。</p>'}</div>`;
+  const msgs=D.chats.filter(c=>c.item===it.key);
+  const chat=`<aside class="chat"><h3>${esc(it.name)}について相談</h3><div class="log" id="chatLog">${msgs.length?msgs.map(m=>`<div class="msg ${m.from==='Claude'?'ai':'me'}">${esc(m.text)}<small>${m.from}・${new Date(m.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join(''):'<p class="small">この項目についての質問や指示を書いてください。</p>'}</div>
+    <form id="chatForm"><textarea id="chatText" placeholder="例：10月分の通帳をアップしたので照合して"></textarea><button class="btn primary">送信</button></form>
+    <div class="note2">送った内容はこの項目の記録として残ります。Claudeは経理ノートを確認したときに、ここへ返信します。</div></aside>`;
+  return `<div class="ip"><div>${left}</div>${chat}</div>`;
+};
+function fileRow(f){
+  const st=fstat(f);
+  return `<tr><td style="width:96px" class="small num">${new Date(f.mtime).toLocaleDateString('ja-JP')}</td><td><a href="#" data-file="${esc(f.path)}">${esc(f.name)}</a></td><td style="width:90px"><span class="badge ${st==='未処理'?'todo':'done'}">${st}</span></td><td style="width:110px" class="r">${st==='未処理'?`<button class="btn" data-done="${esc(f.path)}">処理済にする</button>`:''}</td></tr>`;
+}
+function payExtra(){
+  const inv = D.invoices.filter(i=>i.source!=='Zoho').slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  if(!inv.length) return '';
+  return `<div class="sect"><h3>海外サービスのインボイス</h3><table><thead><tr><th>日付</th><th>請求元</th><th class="r">金額</th><th>登録番号</th><th>状況</th><th>取引No</th></tr></thead><tbody>
+  ${inv.map(i=>`<tr><td class="num small">${esc(i.date)}</td><td>${esc(i.vendor)}</td><td class="r num">${esc(i.amount)}</td><td class="small num">${esc(i.regno)}</td><td class="small">${esc(i.status)}</td><td class="small">${esc(i.journal)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function salesExtra(){
+  return `<div class="sect"><h3>月ごとの売上</h3><table class="grid"><thead><tr><th></th>${D.months.map(m=>`<th>${ymLabel(m.ym)}</th>`).join('')}</tr></thead><tbody>
+  <tr><td>売上高(万円)</td>${D.months.map(m=>`<td class="num small">${m.sales==null?'—':Math.round(m.sales/10000).toLocaleString()}</td>`).join('')}</tr>
+  <tr><td>経常利益(万円)</td>${D.months.map(m=>`<td class="num small">${m.ordinary==null?'—':(m.ordinary<0?'▲':'')+Math.abs(Math.round(m.ordinary/10000)).toLocaleString()}</td>`).join('')}</tr></tbody></table></div>`;
+}
+function issueCard(x){
+  const done=x.status==='解決済';
+  return `<div class="issue ${done?'done':''}"><span class="badge ${done?'done':'open'}">${esc(x.status)}</span> <span class="small">${esc(itemName(x.item))}・${esc(x.createdAt)}</span>
+  <h4>${esc(x.title)}</h4><p>${esc(x.detail).replace(/\n/g,'<br>')}</p>
+  ${done? `<p class="small" style="margin-top:6px">解決 ${esc(x.resolvedAt)}：${esc(x.resolution||'')}</p>` : `<div style="display:flex;gap:8px;margin-top:8px"><input type="text" placeholder="どう解決したか" data-resnote="${x.id}" style="flex:1"><button class="btn primary" data-resolve="${x.id}">解決済にする</button></div>`}</div>`;
+}
+function entryTable(rows){
+  return `<table><thead><tr><th>決裁日</th><th>処理</th><th>取引No</th><th></th></tr></thead><tbody>
+  ${rows.map(e=>`<tr class="clickable" data-id="${e.id}"><td class="num small" style="width:96px">${esc(e.date)}</td><td>${esc(e.title)}</td><td class="small">${esc(e.journals)}</td><td style="width:30px">${e.status==='決裁済'?'<span class="mini" title="${esc(e.decidedBy||CFG.boss())} 承認">${esc(String(e.decidedBy||CFG.boss()).slice(0,1))}</span>':''}</td></tr>
+  <tr class="detail" data-for="${e.id}" hidden><td colspan="4">${esc(e.detail).replace(/\n/g,'<br>')}<div class="small" style="margin-top:6px">対象月 ${esc(e.ym)}・${esc(itemName(itemOf(e)))}・決裁 ${esc(e.decidedBy||'')} ${esc(e.decidedAt||'')}</div></td></tr>`).join('')}</tbody></table>`;
+}
+
+
+/* ---------- まとめてアップ（自動振り分け） ---------- */
+let STAGE = [];   // [{file, item, sub}]
+const GZ_GUESS = [];
+const GZ_SUBGUESS = {};
+// ほかの会社は、設定した口座・カード・借入先の名前も振り分けの手がかりにする
+const nameRe = a => { const w=(a||[]).flatMap(x=>String(x).split(/[\s　]+/)).filter(x=>x.length>=2); return w.length? new RegExp(w.map(reEsc).join('|'),'i') : null; };
+function GUESS_(){ if(IS_GZ()) return GZ_GUESS;
+  const add=(k,base,a)=>{ const r=nameRe(a); return [k, r? new RegExp(base.source+'|'+r.source,'i') : base]; };
+  return [add('bank',/通帳|入出金|残高証明|銀行|口座/i,D.banks), add('card',/カード|利用明細|statement/i,D.cards), add('loan',/返済|借入|融資|公庫|金銭消費|保証料/i,D.loans), ...GZ_GUESS.slice(3)]; }
+function SUBGUESS_(){ if(IS_GZ()) return GZ_SUBGUESS;
+  const one=a=>(a||[]).map(x=>[x, nameRe([x])||/(?!)/]);
+  return {bank:one(D.banks), card:one(D.cards), loan:one(D.loans), pay:GZ_SUBGUESS.pay.filter(([l])=>l!=='車両')}; }
+function guess(name){
+  const GUESS=GUESS_(), SUBGUESS=SUBGUESS_();
+  const g=GUESS.find(([k,re])=>re.test(name)); const item=g?g[0]:'';
+  const it=ITEMS.find(i=>i.key===item); let sub='';
+  if(it){ const sg=(SUBGUESS[item]||[]).find(([l,re])=>re.test(name)); sub=sg?sg[0]:it.subs.filter(s=>!s.startsWith('Zoho'))[0]; }
+  return {item, sub};
+}
+function stageHtml(){
+  if(!STAGE.length) return '';
+  const opts=(sel)=>`<option value="">選んでください</option>`+ITEMS.map(i=>`<option value="${i.key}" ${i.key===sel?'selected':''}>${esc(i.name)}</option>`).join('');
+  const subOpts=(item,sel)=>{ const it=ITEMS.find(i=>i.key===item); return it? it.subs.filter(s=>!s.startsWith('Zoho')).map(s=>`<option ${s===sel?'selected':''}>${esc(s)}</option>`).join('') : ''; };
+  const ready=STAGE.every(x=>x.item);
+  return `<div class="stagebox"><h3>アップする資料 ${STAGE.length}件　<span class="small" style="font-family:var(--gothic)">振り分けを確認してください</span></h3>
+  <table><thead><tr><th>ファイル</th><th>項目</th><th>保存先</th><th></th></tr></thead><tbody>
+  ${STAGE.map((x,i)=>`<tr><td>${esc(x.file.name)}</td><td style="width:210px"><select data-st-item="${i}" ${x.item?'':'style="border-color:var(--shu)"'}>${opts(x.item)}</select></td><td style="width:210px">${x.item?`<select data-st-sub="${i}">${subOpts(x.item,x.sub)}</select>`:''}</td><td style="width:40px"><button class="btn ghost" data-st-del="${i}" aria-label="外す">×</button></td></tr>`).join('')}
+  </tbody></table>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn ghost" id="stCancel">やめる</button><button class="btn primary" id="stGo" ${ready?'':'disabled'}>${ready?'この内容でアップする':'項目が未選択の資料があります'}</button></div></div>`;
+}
+function addStage(files){ files.forEach(f=>{ const g=guess(f.name); STAGE.push({file:f,item:g.item,sub:g.sub}); }); render(); document.getElementById('stage')?.scrollIntoView({block:'nearest'}); }
+async function uploadStage(){
+  const list=STAGE.slice(); STAGE=[]; let ok=0, ng=[];
+  const btn=document.getElementById('stGo'); if(btn){ btn.disabled=true; btn.textContent='アップ中…'; }
+  for(const x of list){ try{ await putFile(x.item,x.sub,x.file); ok++; }catch(e){ ng.push(x.file.name+'（'+e.message+'）'); } }
+  if(ok) await sb.from('activity_log').insert({actor:ME.email,data:{type:'アップロード',count:ok}});
+  runReadQ(); await loadItems(); LINK.last = `${ok}件をアップしました。`+(ng.length?` 失敗：${esc(ng.join('、'))}`:'')+'　チャットで「アップした」と送ってください。'; render();
+}
+
+/* ---------- アップロード ---------- */
+async function upload(key, files){
+  const it=ITEMS.find(i=>i.key===key); const sub=upSub[key]||it.subs.filter(s=>!s.startsWith('Zoho'))[0];
+  const ul=document.querySelector(`[data-uplist="${key}"]`); let ok=0, done=[];
+  for(const f of files){
+    const li=document.createElement('li'); li.textContent='送信中… '+f.name; ul&&ul.prepend(li);
+    try{ const j=await putFile(key,sub,f); done.push(`<li><span class="badge todo">未処理</span> ${esc(j.name)}（${esc(sub)}）</li>`); ok++; }
+    catch(e){ done.push(`<li style="color:var(--shu)">失敗：${esc(f.name)}（${esc(e.message)}）</li>`); }
+  }
+  runReadQ(); await loadItems(); render(); const u2=document.querySelector(`[data-uplist="${key}"]`); if(u2) u2.innerHTML=done.join('');
+  if(ok) toast(ok+'件アップしました。チャットで「アップした」と送ってください');
+}
+
+/* ---------- 読み取りの確認 ---------- */
+const readFiles=()=>allFiles().filter(f=>f.reading).sort((a,b)=>b.mtime-a.mtime);
+/* ---------- 読み取りの怪しい知らせ（サーバーの api/_rdflags.js と同じ） ---------- */
+// 読み取りの「怪しい知らせ」。見るのは金額・消費税・登録番号・日付だけ（社名の書き方などの小さな違いは知らせない）。
+// サーバー（api/_rdflags.js）と画面（index.html）で同じものを使う。
+const RDF_LABEL = { amount: '金額', tax: '消費税', regno: '登録番号', date: '日付' };
+function rdKey(s) {
+  return String(s || '').normalize('NFKC').toLowerCase().replace(/\([^)]*\)/g, '')
+    .replace(/株式会社|（株）|\(株\)|有限会社|合同会社|一般社団法人|inc\.?|llc|ltd\.?|pbc|co\.,?|corporation|[\s,.・　]/g, '');
+}
+// r：読み取り結果 ctx：{ hist:[同じ取引先のほかの資料の円の金額], hint:[この取引先の読み違いメモ], upAt:アップした日時(ms), name:ファイル名 }
+function rdFlags(r, ctx) {
+  const F = []; if (!r) return F; ctx = ctx || {};
+  const jpy = (r.currency || 'JPY') === 'JPY' && r.amount_foreign == null;
+  const a = Number(r.amount), t = r.tax == null ? null : Number(r.tax);
+  // Gemini 自身が「はっきり読めなかった」と答えた欄（大事な4つだけ）
+  (Array.isArray(r.unsure) ? r.unsure : []).filter(k => RDF_LABEL[k]).forEach(k =>
+    F.push({ k, msg: `Gemini が「${RDF_LABEL[k]}」をはっきり読めなかったと答えています` }));
+  const self = CFG.selfRe().test(String(r.partner || ''));   // 自社が出した精算書などは見ない
+  // 消費税が合計金額より明らかに多い（源泉徴収のある請求書でも合計の約10%まで。11%を超えるのは読み違い）
+  if (jpy && !self && a > 0 && t != null && t > a * 0.11)
+    F.push({ k: 'tax', msg: `消費税 ${t.toLocaleString()}円が、合計 ${a.toLocaleString()}円に対して多すぎます（10%分は約${Math.round(a * 10 / 110).toLocaleString()}円）` });
+  // 登録番号の形（T＋13桁）
+  if (r.regno && !/^T\d{13}$/.test(String(r.regno).replace(/[\s-]/g, '')))
+    F.push({ k: 'regno', msg: `登録番号「${r.regno}」が T＋13桁 の形になっていません` });
+  // 日付：アップした日より先、またはファイル名に書いてある資料の日付（例：_260430_）と1か月以上ずれている（年の読み違いなど）
+  if (r.date) {
+    const d = Date.parse(r.date + 'T00:00:00+09:00');
+    if (ctx.upAt && (d - ctx.upAt) / 864e5 > 7) F.push({ k: 'date', msg: `日付 ${r.date} が、アップした日より先の日付です` });
+    const m = String(ctx.name || '').match(/_(\d{2})(\d{2})(\d{2})(?=[_.\[（(])/);
+    if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) {
+      const fd = `20${m[1]}-${m[2]}-${m[3]}`;
+      if (Math.abs(d - Date.parse(fd + 'T00:00:00+09:00')) / 864e5 > 31) F.push({ k: 'date', msg: `日付 ${r.date} が、ファイル名の日付（${fd}）と違います` });
+    }
+  }
+  // 同じ取引先のこれまでの金額の10倍を超える・10分の1より少ない（ケタの読み違い）。3件以上あるときだけ
+  const h = (ctx.hist || []).filter(x => x > 0);
+  if (jpy && !self && a > 0 && h.length >= 3) {
+    const mx = Math.max(...h), mn = Math.min(...h);
+    if (a > mx * 10) F.push({ k: 'amount', msg: `この取引先のこれまでの最高額（${mx.toLocaleString()}円）の10倍を超えています。ケタの読み違いがないか見てください` });
+    else if (a < mn / 10) F.push({ k: 'amount', msg: `この取引先のこれまでの最低額（${mn.toLocaleString()}円）の10分の1より少ないです。ケタの読み違いがないか見てください` });
+  }
+  // この取引先は前に読み違いがあった
+  const hint = ctx.hint || [];
+  if (hint.length) {
+    const ks = [...new Set(hint.map(x => x.field).filter(k => RDF_LABEL[k]))];
+    if (ks.length) F.push({ k: ks[0], msg: `この取引先は前に「${ks.map(k => RDF_LABEL[k]).join('・')}」の読み違いがありました` });
+  }
+  // 同じ欄の知らせは1つにまとめる
+  const seen = new Set(); return F.filter(x => !seen.has(x.k + x.msg) && seen.add(x.k + x.msg));
+}
+
+const RDS={loaded:false, mode:'auto', hints:{}};
+async function loadRds(){ const {data}=await sb.from('settings').select('key,value').in('key',['read_mode','read_hints']);
+  (data||[]).forEach(x=>{ if(x.key==='read_mode') RDS.mode=(x.value&&x.value.mode)==='self'?'self':'auto'; if(x.key==='read_hints') RDS.hints=x.value||{}; }); RDS.loaded=true; }
+function rdCtx(f){ const k=rdKey(f.reading.partner);
+  const hist=k?readFiles().filter(g=>g!==f&&rdKey(g.reading.partner)===k&&(g.reading.currency||'JPY')==='JPY'&&g.reading.amount_foreign==null).map(g=>Number(g.reading.amount)):[];
+  const hint=k&&RDS.hints[k]&&!(f.reading.hinted||[]).includes(k)?(RDS.hints[k].items||[]):[];
+  return {hist, hint, upAt:f.mtime&&f.mtime>1e12?f.mtime:(Date.parse(f.uploaded_at||'')||0), name:f.name}; }
+const rdFl=f=>rdDone(f)?[]:rdFlags(f.reading, rdCtx(f));
+// 人が直した値を、取引先ごとの読み違いメモに残す（次の読み取りで Gemini に渡す）
+async function rdLearn(f, before, after){
+  const ks=['amount','tax','regno','date'].filter(k=>after[k]!==undefined && String(before[k]??'')!==String(after[k]??''));
+  if(!ks.length) return; const key=rdKey(after.partner||before.partner); if(!key) return;
+  const h=RDS.hints[key]||{name:after.partner||before.partner, items:[]};
+  ks.forEach(k=>h.items.push({field:k, label:RDF_LABEL[k], wrong:before[k]??null, right:after[k]??null, file:f.name, at:new Date().toISOString().slice(0,10)}));
+  h.items=h.items.slice(-20); RDS.hints[key]=h;
+  await sb.from('settings').upsert({key:'read_hints',value:RDS.hints},{onConflict:'key'}); }
+// 確認済み＝人が確認したもの、または資料が「処理済」になっているもの（仕訳まで済んでいる）
+const rdDone=f=>!!(f.reading&&f.reading.checked)||fstat(f)!=='未処理';
+// 読み取り費用（Gemini 3.5 Flash-Lite：入力0.30ドル・出力2.50ドル／100万トークン、1ドル161円で計算）
+// 確かめ役の Claude Sonnet 5.5：入力2ドル・出力10ドル／100万トークン
+const RD_RATE=161, rdCost=r=>!r?0:((r.usage?((r.usage.in||0)*0.30+(r.usage.out||0)*2.50):0)+(r.check&&r.check.usage?((r.check.usage.in||0)*2+(r.check.usage.out||0)*10):0))/1e6*RD_RATE;
+const CK_LABEL={date:'日付',amount:'金額',tax:'消費税',partner:'相手先',regno:'登録番号'};
+let AKEY=null; async function loadAKey(){ try{ const r=await fetch('/api/token?name=anthropic',{headers:await authHdr()}); const j=await r.json(); AKEY=!!j.set; }catch(e){ AKEY=null; } }
+const yenS=n=>'約'+(n<1?n.toFixed(2)+'円':n<100?n.toFixed(1)+'円':Math.round(n).toLocaleString()+'円');
+function rdCostSum(){ const all=readFiles(); const ym=new Date(Date.now()+9*3600e3).toISOString().slice(0,7);
+  const mon=all.filter(f=>String(f.reading.read_at||'').slice(0,7)===ym);
+  return {n:all.length, total:all.reduce((a,f)=>a+rdCost(f.reading),0), mn:mon.length, month:mon.reduce((a,f)=>a+rdCost(f.reading),0)}; }
+let RD={filter:'未確認', jn:null, jnKey:''};
+const jTotal=j=>{ const br=(j.data&&j.data.branches)||[]; const c=br.reduce((a,b)=>a+((b.creditor&&b.creditor.value)||0),0); const d=br.reduce((a,b)=>a+((b.debitor&&((b.debitor.value||0)+(b.debitor.tax_value||0)))||0),0); return Math.max(c,d); };
+function matchJ(r){
+  if(!RD.jn||r.amount==null) return null; const t=r.date?Date.parse(r.date):null;
+  const c=RD.jn.filter(j=>jTotal(j)===r.amount||(j.data&&(j.data.branches||[]).some(b=>(b.creditor&&b.creditor.value)===r.amount||(b.debitor&&b.debitor.value)===r.amount)));
+  if(!c.length) return null;
+  c.sort((a,b)=>Math.abs(Date.parse(a.date)-(t||0))-Math.abs(Date.parse(b.date)-(t||0)));
+  const j=c[0]; const days=t?Math.round(Math.abs(Date.parse(j.date)-t)/864e5):null; return {j,days};
+}
+async function loadJn(list){
+  const ds=list.map(f=>f.reading.date).filter(Boolean).sort(); if(!ds.length){ RD.jn=[]; return; }
+  const from=new Date(Date.parse(ds[0])-40*864e5).toISOString().slice(0,10), to=new Date(Date.parse(ds[ds.length-1])+40*864e5).toISOString().slice(0,10);
+  const key=from+to; if(RD.jnKey===key&&RD.jn) return;
+  let out=[]; for(let i=0;;i+=1000){ const {data,error}=await sb.from('mf_journals').select('number,date,remarks,data').gte('date',from).lte('date',to).range(i,i+999); if(error){ RD.jn=[]; return; } out=out.concat(data); if(data.length<1000) break; }
+  RD.jn=out; RD.jnKey=key;
+}
+V.reading = () => {
+  const all=readFiles(); const list=all.filter(f=>RD.filter==='すべて'||(RD.filter==='未確認'?!rdDone(f):rdDone(f)));
+  const unread=allFiles().filter(f=>!f.reading&&READ_EXT.includes(extOf(f.name))&&fstat(f)==='未処理');
+  if(RD.jn===null){ loadJn(all).then(()=>{ if(view==='reading') render(); }); }
+  const yen2=n=>n==null?'—':Number(n).toLocaleString()+'円';
+  const rows=list.map(f=>{ const r=f.reading; const fl=rdFl(f); const fk=new Set(fl.map(x=>x.k)); const m=matchJ(r); const ck=r.check; const dif=(ck&&ck.diff)||[]; const ok=m&&(m.days==null||m.days<=10)&&!dif.length;
+    const cv=k=>dif.includes(k)?`<span class="ck-v">Claude：${esc(k==='amount'||k==='tax'?yen2(ck.values[k]):ck.values[k]??'読めず')}</span>`:'';
+    const ckLine=!ck?'':ck.error?`<span class="small">Claude の確認：できませんでした</span>`:dif.length?`<span class="ck-ng">Claude と食い違い：${dif.map(k=>CK_LABEL[k]).join('・')}</span>`:`<span class="ck-ok">Claude の確認：一致</span>`;
+    const st=r.checked?'<span class="rd-st ok">確認済み</span>':fstat(f)!=='未処理'?'<span class="rd-st ok">処理済み（仕訳あり）</span>':fl.length?'<span class="rd-st ng">確認が必要です</span>':ok?`<span class="rd-st ok">仕訳 ${m.j.number} と金額が一致</span>`:RD.jn===null?'<span class="rd-st">照合中…</span>':dif.length?'<span class="rd-st ng">Claude と読み取りが違います</span>':`<span class="rd-st ng">${r.amount==null?'金額が読めていません':'合う仕訳が見つかりません'}</span>`;
+    const isImg=/\.(png|jpe?g|webp|gif)$/i.test(f.path);
+    return `<section class="rd-row ${rdDone(f)?'done':ok&&!fl.length?'':'warn'}" data-rp="${esc(f.path)}">
+      <div class="rd-pv">${isImg?`<img data-img="${esc(f.path)}" alt="">`:`<canvas class="rd-cv" data-pdf="${esc(f.path)}"></canvas><div class="rd-pdf" data-pdfph="${esc(f.path)}">${ico('pay')}<span>PDFを表示中…</span></div>`}<button class="btn" data-open="${esc(f.path)}">元の資料を開く</button></div>
+      <div class="rd-main"><div class="rd-h"><b>${esc(f.name)}</b>${st}</div>
+        <div class="rd-grid">
+          <label class="${dif.includes('date')?'dif':''} ${fk.has('date')?'flg':''}">日付<input type="date" data-k="date" value="${esc(r.date||'')}">${cv('date')}</label>
+          <label class="${dif.includes('amount')?'dif':''} ${fk.has('amount')?'flg':''}">金額（税込・円）<input type="text" inputmode="numeric" data-k="amount" value="${r.amount??''}">${cv('amount')}</label>
+          <label class="${dif.includes('partner')?'dif':''}">相手先<input type="text" data-k="partner" value="${esc(r.partner||'')}">${cv('partner')}</label>
+          <label class="${dif.includes('regno')?'dif':''} ${fk.has('regno')?'flg':''}">登録番号<input type="text" data-k="regno" value="${esc(r.regno||'')}">${cv('regno')}</label>
+          <label class="w2">内容<input type="text" data-k="title" value="${esc(r.title||'')}"></label>
+        </div>
+        <div class="small">${esc(r.kind||'')}${r.currency&&r.currency!=='JPY'?`・${esc(r.currency)} ${r.amount_foreign??''}`:''}${r.tax!=null?`・消費税 ${yen2(r.tax)}`:''}${r.payment?`・支払い ${esc(r.payment)}`:''}${r.usage?`・読み取り費用 ${yenS(rdCost(r))}`:''}${m?`・仕訳 ${m.j.number}（${esc(m.j.date)}）${esc(String(m.j.remarks||'').slice(0,40))}`:''}</div>
+        ${fl.length?`<div class="rd-flag"><b>この読み取りは確認が必要です</b><ul>${fl.map(x=>`<li>${esc(x.msg)}</li>`).join('')}</ul><button class="btn primary" data-view="${esc(f.path)}">原本を大きく開いて確かめる</button></div>`:''}
+        ${ckLine?`<div class="ck-line">${ckLine}${dif.includes('tax')?cv('tax'):''}</div>`:''}
+        ${r.fixed?`<div class="ck-line"><span class="small" style="color:var(--amber)">直した記録：${esc(r.fixed)}</span></div>`:''}
+        <div class="rd-act">${r.checked?`<button class="btn" data-uncheck="${esc(f.path)}">確認済みを取り消す</button>`:`<button class="btn primary" data-check="${esc(f.path)}">合っているので確認済みにする</button>`}<button class="btn" data-save="${esc(f.path)}">直した値を保存</button><button class="btn" data-view="${esc(f.path)}">原本を大きく開く</button><button class="btn ghost" data-reread="${esc(f.path)}">読み直す</button></div>
+      </div></section>`; }).join('');
+  const tabs=['未確認','確認済み','すべて'].map(t=>`<button class="btn ${RD.filter===t?'primary':''}" data-rf="${t}">${t}（${t==='すべて'?all.length:all.filter(f=>t==='未確認'?!rdDone(f):rdDone(f)).length}）</button>`).join('');
+  return `<h2>読み取りの確認</h2><p class="lead">アップした領収書・請求書から読み取った日付・金額・相手先を、元の資料と見比べます。合っていれば「確認済み」、違っていれば直して保存してください。マネーフォワードの仕訳と金額が合わないものは赤で出ます。</p>
+    ${(()=>{ const own=ME&&ME.role==='owner'; if(!RDS.loaded) return ''; return `<div class="rd-mode"><b>読み取りの進め方</b><span class="seg"><button data-rmode="auto" aria-pressed="${RDS.mode==='auto'}" ${own?'':'disabled'}>オート</button><button data-rmode="self" aria-pressed="${RDS.mode==='self'}" ${own?'':'disabled'}>セルフ</button></span><span class="small">${RDS.mode==='auto'?'オート：Gemini で読み、怪しいもの・読めなかった所・外貨・10万円以上は自動で Claude にも読ませます。':'セルフ：Gemini の読み取りで止めます。怪しいものは知らせを出すので、原本を見て、必要なときだけ「さらにスキャン」を押してください。'}</span></div>`; })()}
+    ${(()=>{ const c=rdCostSum(); return `<div class="rd-cost"><span>読み取りの費用</span><b>今月 ${c.mn}枚・${yenS(c.month)}</b>${c.n?`<span>1枚あたり ${yenS(c.total/c.n)}</span>`:''}<span>これまでの合計 ${c.n}枚・${yenS(c.total)}</span><span class="small">Gemini 3.5 Flash-Lite で読み、読めなかった所・外貨・10万円以上だけ Claude Sonnet 5.5 で確かめる。1ドル161円で計算</span></div>`; })()}
+    ${AKEY===false?`<div class="akey"><b>Claude の確かめを使うには、鍵の登録が要ります</b><span class="small">登録するまでは Gemini の読み取りだけで動きます。</span><div><input type="password" id="akIn" placeholder="sk-ant- で始まる鍵を貼り付け" autocomplete="off"><button class="btn primary" id="akGo">鍵を登録する</button></div></div>`:''}
+    <div class="filters">${tabs}${unread.length?`<button class="btn" id="rdAll">まだ読み取っていない ${unread.length}件を読み取る</button>`:''}</div>
+    ${rows||'<div class="empty-state">ここに出る資料はありません。</div>'}`;
+};
+async function rdSave(path, extra={}, box0){
+  const f=allFiles().find(x=>x.path===path); if(!f) return; const box=box0||document.querySelector(`[data-rp="${CSS.escape(path)}"]`); const before={...f.reading}; const r={...f.reading};
+  box.querySelectorAll('[data-k]').forEach(i=>{ const k=i.dataset.k; let v=i.value.trim(); if(k==='amount'||k==='tax') v=v===''?null:Number(v.replace(/[^0-9-]/g,'')); r[k]=v===''?null:v; });
+  Object.assign(r,extra); if(extra.checked) r.checked_by=ME.email, r.checked_at=new Date().toISOString();
+  const {error}=await sb.from('files').update({reading:r}).eq('path',path); if(error){ toast('保存できませんでした：'+error.message); return; }
+  f.reading=r; rdLearn(f,before,r).catch(()=>{}); render(); if(RDV.path===path) rdvOpen(path); toast(extra.checked===true?'確認済みにしました':extra.checked===false?'確認済みを取り消しました':'保存しました');
+}
+function bindReading(){
+  if(AKEY===null&&!bindReading.k){ bindReading.k=1; loadAKey().then(()=>{ if(view==='reading') render(); }); }
+  const ak=document.getElementById('akGo'); if(ak) ak.onclick=async()=>{ const v=document.getElementById('akIn').value.trim(); if(!v) return; ak.disabled=true; const r=await fetch('/api/token',{method:'POST',headers:{...(await authHdr()),'Content-Type':'application/json'},body:JSON.stringify({name:'anthropic',value:v})}); const j=await r.json().catch(()=>({})); ak.disabled=false; if(!r.ok){ toast(j.error||'登録できませんでした'); return; } AKEY=true; render(); toast('鍵を登録しました。これから読む資料は Claude でも確かめます'); };
+  if(!RDS.loaded&&!bindReading.s){ bindReading.s=1; loadRds().then(()=>{ if(view==='reading') render(); }).catch(()=>{ RDS.loaded=true; }); }
+  document.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=async()=>{ const m=b.dataset.rmode; if(m===RDS.mode) return; const old=RDS.mode; RDS.mode=m; render();
+    const {error}=await sb.from('settings').upsert({key:'read_mode',value:{mode:m,by:ME&&ME.email,at:new Date().toISOString()}},{onConflict:'key'});
+    if(error){ RDS.mode=old; render(); toast('切り替えられませんでした：'+error.message); } else toast(m==='auto'?'オートにしました':'セルフにしました'); });
+  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>rdvOpen(b.dataset.view));
+  document.querySelectorAll('.rd-pv img[data-img],.rd-pv canvas[data-pdf]').forEach(e=>{ e.style.cursor='zoom-in'; e.onclick=()=>rdvOpen(e.dataset.img||e.dataset.pdf); });
+  document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{ RD.filter=b.dataset.rf; render(); });
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openFile(b.dataset.open, window.open('','_blank')));
+  document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>rdSave(b.dataset.check,{checked:true}));
+  document.querySelectorAll('[data-uncheck]').forEach(b=>b.onclick=()=>rdSave(b.dataset.uncheck,{checked:false}));
+  document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>rdSave(b.dataset.save));
+  document.querySelectorAll('.rd-row [data-rescan]').forEach(b=>b.onclick=async()=>{ b.disabled=true; b.textContent='Claude で読んでいます…';
+    try{ const r=await fetch('/api/read',{method:'POST',headers:{...(await authHdr()),'Content-Type':'application/json'},body:JSON.stringify({path:b.dataset.rescan,recheck:true})});
+      const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||r.status);
+      await loadItems(); render(); const d=(j.reading.check.diff||[]); toast(d.length?`Claude と食い違い：${d.map(k=>CK_LABEL[k]).join('・')}`:'Claude の読み取りと一致しました'); }
+    catch(e){ toast('さらにスキャンできませんでした：'+e.message); b.disabled=false; b.textContent='さらにスキャン（Claudeでも読む）'; } });
+  document.querySelectorAll('[data-reread]').forEach(b=>b.onclick=()=>{ READQ.push(b.dataset.reread); runReadQ(); });
+  const all=document.getElementById('rdAll'); if(all) all.onclick=()=>{ allFiles().filter(f=>!f.reading&&READ_EXT.includes(extOf(f.name))&&fstat(f)==='未処理').forEach(f=>READQ.push(f.path)); runReadQ(); };
+  document.querySelectorAll('canvas[data-pdf]').forEach(async cv=>{ try{
+    if(!window._pdfjs){ window._pdfjs=await import('/vendor/pdfjs-4.10.38.min.mjs'); window._pdfjs.GlobalWorkerOptions.workerSrc='/vendor/pdfjs-4.10.38.worker.min.mjs'; }
+    const {data}=await sb.storage.from('docs').createSignedUrl(cv.dataset.pdf,300); const buf=await (await fetch(data.signedUrl)).arrayBuffer();
+    const doc=await window._pdfjs.getDocument({data:buf, isEvalSupported:false, cMapUrl:'/vendor/pdfjs-cmaps/', cMapPacked:true, standardFontDataUrl:'/vendor/pdfjs-fonts/'}).promise; const pg=await doc.getPage(1); const vp0=pg.getViewport({scale:1}); const vp=pg.getViewport({scale:Math.min(2, 440/vp0.width)});
+    cv.width=vp.width; cv.height=vp.height; await pg.render({canvasContext:cv.getContext('2d'), viewport:vp}).promise;
+    cv.style.display='block'; const ph=document.querySelector(`[data-pdfph="${CSS.escape(cv.dataset.pdf)}"]`); if(ph) ph.remove();
+  }catch(e){ const ph=document.querySelector(`[data-pdfph="${CSS.escape(cv.dataset.pdf)}"] span`); if(ph) ph.textContent='PDFを表示できませんでした'; } });
+  document.querySelectorAll('img[data-img]').forEach(async im=>{ try{ const {data}=await sb.storage.from('docs').createSignedUrl(im.dataset.img,300); const b=await (await fetch(data.signedUrl)).blob(); im.src=URL.createObjectURL(b); }catch(e){} });
+}
+
+/* ---------- 原本を大きく開いて確かめる画面 ---------- */
+const RDV={path:null, zoom:1, rot:0};
+async function rdvOpen(path){
+  const f=allFiles().find(x=>x.path===path); if(!f||!f.reading) return; const dlg=document.getElementById('rdv'); const same=RDV.path===path; RDV.path=path; if(!same){ RDV.zoom=1; RDV.rot=0; }
+  const r=f.reading, ck=r.check, dif=(ck&&ck.diff)||[], fl=rdFl(f), fk=new Set(fl.map(x=>x.k)); const own=ME&&ME.role==='owner';
+  const isImg=/\.(png|jpe?g|webp|gif)$/i.test(path);
+  const fld=(k,label,type)=>`<label class="${fk.has(k)||dif.includes(k)?'flg':''}">${label}<input type="${type||'text'}" data-k="${k}" ${k==='amount'||k==='tax'?'inputmode="numeric"':''} value="${esc(r[k]??'')}"></label>${dif.includes(k)?`<div class="ckv">Claude：${esc(ck.values[k]??'読めず')}</div>`:''}`;
+  dlg.innerHTML=`<button class="rdv-x" id="rdvX" aria-label="閉じる" title="閉じる">×</button><div class="rdv"><div class="rdv-doc"><div class="rdv-tool"><button class="btn" data-z="-">縮小</button><span class="z" id="rdvZ">${Math.round(RDV.zoom*100)}%</span><button class="btn" data-z="+">拡大</button><button class="btn" data-z="r">回転</button><button class="btn ghost" data-z="1">元の大きさ</button><span style="flex:1"></span><button class="btn" id="rdvOpenNew">別のタブで開く</button></div>
+    <div class="rdv-scr" id="rdvScr">${isImg?`<img id="rdvImg" alt="">`:`<div class="small" id="rdvMsg">PDFを表示しています…</div>`}</div></div>
+    <div class="rdv-side" data-rpv="${esc(path)}"><h3>${esc(f.name)}</h3>
+      ${fl.length?`<div class="rd-flag"><b>確認が必要な所</b><ul>${fl.map(x=>`<li>${esc(x.msg)}</li>`).join('')}</ul><span class="small">原本と見比べて、違っていれば直して保存してください。</span></div>`:''}
+      ${ck&&!ck.error?`<div class="small" style="margin:6px 0">${dif.length?`<span class="ck-ng">Claude と食い違い：${dif.map(k=>CK_LABEL[k]).join('・')}</span>`:'<span class="ck-ok">Claude の確認：一致</span>'}</div>`:''}
+      ${fld('date','日付','date')}${fld('amount','金額（税込・円）')}${fld('tax','消費税（円）')}${fld('regno','登録番号')}${fld('partner','相手先')}${fld('title','内容')}
+      <div class="small" style="margin-top:6px">${esc(r.kind||'')}${r.currency&&r.currency!=='JPY'?`・${esc(r.currency)} ${r.amount_foreign??''}`:''}</div>
+      <div class="rdv-act">${own?`<button class="btn" id="rdvSave">直した値を保存</button>${r.checked?'':`<button class="btn primary" id="rdvOk">合っているので確認済みにする</button>`}${!ck||ck.error?`<button class="btn" id="rdvScan">さらにスキャン（Claudeでも読む）</button><span class="small">原本を見ても迷うときに押してください。Claude でもう一度読み、違う所を赤で出します（1枚 約1.3円）。</span>`:''}`:''}<button class="btn rdv-close" id="rdvClose">閉じる</button></div></div></div>`;
+  if(!dlg.open) dlg.showModal();
+  const scr=dlg.querySelector('#rdvScr');
+  const apply=()=>{ dlg.querySelectorAll('#rdvScr img,#rdvScr canvas').forEach(e=>{ const w=Number(e.dataset.w)||1, h=Number(e.dataset.h)||1; const base=Math.min(1,(scr.clientWidth-40)/(RDV.rot%180?h:w));
+      const W=w*base*RDV.zoom, H=h*base*RDV.zoom; e.style.width=Math.round(W)+'px'; e.style.transform=`rotate(${RDV.rot}deg)`; e.style.margin=RDV.rot%180?`${Math.round(Math.max(0,(W-H)/2))+12}px auto`:''; });
+    dlg.querySelector('#rdvZ').textContent=Math.round(RDV.zoom*100)+'%'; };
+  dlg.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ const z=b.dataset.z; if(z==='+') RDV.zoom=Math.min(5,RDV.zoom*1.25); else if(z==='-') RDV.zoom=Math.max(0.3,RDV.zoom/1.25); else if(z==='r') RDV.rot=(RDV.rot+90)%360; else { RDV.zoom=1; RDV.rot=0; } apply(); });
+  dlg.querySelector('#rdvClose').onclick=()=>{ RDV.path=null; dlg.close(); };
+  dlg.querySelector('#rdvX').onclick=()=>{ RDV.path=null; dlg.close(); };
+  dlg.onclose=()=>{ RDV.path=null; };
+  dlg.querySelector('#rdvOpenNew').onclick=()=>openFile(path, window.open('','_blank'));
+  const box=dlg.querySelector('[data-rpv]');
+  const sv=dlg.querySelector('#rdvSave'); if(sv) sv.onclick=()=>rdSave(path,{},box);
+  const okb=dlg.querySelector('#rdvOk'); if(okb) okb.onclick=()=>rdSave(path,{checked:true},box);
+  const sc=dlg.querySelector('#rdvScan'); if(sc) sc.onclick=async()=>{ sc.disabled=true; sc.textContent='Claude で読んでいます…';
+    try{ const res=await fetch('/api/read',{method:'POST',headers:{...(await authHdr()),'Content-Type':'application/json'},body:JSON.stringify({path,recheck:true})});
+      const j=await res.json().catch(()=>({})); if(!res.ok) throw new Error(j.error||res.status);
+      f.reading=j.reading; render(); rdvOpen(path); const d=(j.reading.check.diff||[]); toast(d.length?`Claude と食い違い：${d.map(k=>CK_LABEL[k]).join('・')}`:'Claude の読み取りと一致しました'); }
+    catch(e){ toast('さらにスキャンできませんでした：'+e.message); sc.disabled=false; sc.textContent='さらにスキャン（Claudeでも読む）'; } };
+  try{
+    const {data}=await sb.storage.from('docs').createSignedUrl(path,300); const blob=await (await fetch(data.signedUrl)).blob();
+    if(RDV.path!==path) return;
+    if(isImg){ const im=dlg.querySelector('#rdvImg'); im.onload=()=>{ im.dataset.w=im.naturalWidth; im.dataset.h=im.naturalHeight; apply(); }; im.src=URL.createObjectURL(blob); }
+    else { if(!window._pdfjs){ window._pdfjs=await import('/vendor/pdfjs-4.10.38.min.mjs'); window._pdfjs.GlobalWorkerOptions.workerSrc='/vendor/pdfjs-4.10.38.worker.min.mjs'; }
+      const doc=await window._pdfjs.getDocument({data:await blob.arrayBuffer(), isEvalSupported:false, cMapUrl:'/vendor/pdfjs-cmaps/', cMapPacked:true, standardFontDataUrl:'/vendor/pdfjs-fonts/'}).promise;
+      const msg=dlg.querySelector('#rdvMsg'); if(msg) msg.remove();
+      for(let i=1;i<=Math.min(doc.numPages,10);i++){ const pg=await doc.getPage(i); const vp=pg.getViewport({scale:2}); const cv=document.createElement('canvas'); cv.width=vp.width; cv.height=vp.height; cv.dataset.w=vp.width/2; cv.dataset.h=vp.height/2; await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise; if(RDV.path!==path) return; scr.appendChild(cv); apply(); }
+      if(doc.numPages>10) scr.insertAdjacentHTML('beforeend',`<div class="small">11ページ目からは「別のタブで開く」で見てください（全${doc.numPages}ページ）。</div>`); }
+  }catch(e){ scr.innerHTML='<div class="small">原本を表示できませんでした。「別のタブで開く」を押してください。</div>'; }
+}
+
+/* ---------- 入出金の照合 ----------
+   ①出した請求書（クラウド請求書）に入金があるか ②届いた請求書（読み取り済み）を払ったか ③口座から出たお金に資料があるか。
+   銀行の明細は マネーフォワードの仕訳（mf_journals）で見る。明細が取り込まれている日（cutoff）までの分だけを「無い」と判断する。 */
+let MT={jn:null, ok:{}, alerts:null, tab:'入金', loading:false};
+const BANK=['普通預金','当座預金'], NO_DOC=new Set(['未払金','普通預金','当座預金','定期預金','長期借入金','短期借入金','預り金','未払費用','仮受金','短期貸付金','支払利息','法定福利費','前期損益修正損','法人税等']);
+const mtNum=v=>Math.round(Number(String(v??'').replace(/[^0-9.\-]/g,''))||0);
+const mtDate=d=>String(d||'').replace(/\//g,'-').slice(0,10);
+const addDays=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+async function loadMT(){
+  if(MT.loading) return; MT.loading=true;
+  try{
+    // クラウド請求書の全件がまだ無ければ、ここで取り込む（照合に要る）
+    let out=[]; for(let i=0;;i+=1000){ const {data,error}=await sb.from('mf_journals').select('number,date,remarks,br:data->branches,vf:data->voucher_file_ids').gte('date',CFG.fyStart()).order('date').range(i,i+999); if(error) throw error; out=out.concat(data); if(data.length<1000) break; }
+    MT.jn=out;
+    const {data:st}=await sb.from('settings').select('value').eq('key','recon_ok').maybeSingle(); MT.ok=(st&&st.value)||{};
+    mtCalc();
+  }catch(e){ MT.err=e.message||String(e); }
+  MT.loading=false; if(view==='match'||MT.alerts) render();
+}
+// 出した請求書の全件が無ければ取り込む（照合のページを開いたときに1回だけ）
+async function ensureBills(){
+  if(MT.ivTried) return; MT.ivTried=true;
+  if(!LINK.st) await linkStatus();
+  if(!ME||ME.role!=='owner'||(svcSync('invoice')||{}).all) return;
+  MT.ivBusy=true; render();
+  try{ await linkPost('/api/sync?kind=invoice'); await linkStatus(); MT.ivErr=''; }catch(e){ MT.ivErr=e.message||String(e); }
+  MT.ivBusy=false; if(MT.jn) mtCalc(); render();
+}
+function mtCalc(){
+  const J=MT.jn||[]; const dep=[], outf=[]; let cutoff='';
+  J.forEach(j=>(j.br||[]).forEach(b=>{ const d=b.debitor||{}, c=b.creditor||{};
+    if(BANK.includes(d.account_name)&&!BANK.includes(c.account_name)){ dep.push({n:j.number,date:j.date,amt:d.value||0,rem:j.remarks||''}); if(j.date>cutoff) cutoff=j.date; }
+    if((BANK.includes(c.account_name)||c.account_name==='未払金')&&!BANK.includes(d.account_name)){ outf.push({n:j.number,date:j.date,amt:c.value||0,rem:j.remarks||'',acc:d.account_name,cr:c.account_name,sub:c.sub_account_name||'',vf:(j.vf||[]).length}); if(BANK.includes(c.account_name)&&j.date>cutoff) cutoff=j.date; }
+  }));
+  MT.cutoff=cutoff;
+  // ① 出した請求書
+  const bills=((svcSync('invoice')||{}).all)||[];
+  // 入金1件は請求書1件にだけ当てる（同じ金額の請求書が何件もあるため）。期日の早い請求書から、金額が近く日付が近い入金を当てる
+  dep.forEach((d,i)=>d.id=i); const used=new Set(); const dd=(a,b)=>Math.abs(Date.parse(a)-Date.parse(b));
+  MT.A=bills.map(x=>({x,total:mtNum(x.total),date:mtDate(x.date)})).map(o=>({...o,due:mtDate(o.x.due)||addDays(o.date,30)})).sort((a,b)=>a.due.localeCompare(b.due)).map(o=>{ const x=o.x,total=o.total,date=o.date,due=o.due;
+    const byStatus=/入金済|振込済|支払済|消込/.test(x.payment||''); const byNo=x.number&&J.some(j=>(j.remarks||'').includes('No.'+x.number));
+    const m=byStatus||byNo?null:dep.filter(d=>!used.has(d.id)&&d.date>=date&&d.date<=addDays(due,60)&&d.amt<=total&&d.amt>=total-1000).sort((a,b)=>(total-a.amt)-(total-b.amt)||dd(a.date,due)-dd(b.date,due))[0];
+    if(m) used.add(m.id);
+    const paid=byStatus||byNo||!!m; const key='A:'+x.number;
+    const st=MT.ok[key]?(MT.ok[key].hold?'hold':'ok'):paid?'paid':due<cutoff?'ng':'wait';
+    return {key,st,date,due,total,partner:x.partner,title:x.title,number:x.number,m}; }).sort((a,b)=>b.date.localeCompare(a.date));
+  // ② 届いた請求書（読み取り済み・未処理のもの）
+  const jStart=J.length?J[0].date:'', SELF=CFG.selfRe();
+  // 帳簿の期間より前の資料と、自社が出した請求書（相手先が自社）は外す
+  // 同じ請求書のPDFが2回入っているもの（金額が同じで日付が10日以内。読み取りで相手先や日付が少しずれても同じ請求書）は1件にまとめる
+  const seen=new Set(); const usedB=new Set(); outf.forEach((o,i)=>o.id='o'+i); dep.forEach((d,i)=>d.id2='d'+i);
+  MT.B=readFiles().filter(f=>f.reading.amount&&(f.reading.due||/請求/.test(f.reading.kind||''))&&!(f.reading.date&&jStart&&f.reading.date<jStart)&&!SELF.test(f.reading.partner||''))
+   .filter(f=>{ const r=f.reading; const dup=[...seen].some(x=>x.a===r.amount&&(!x.d||!r.date||Math.abs(Date.parse(x.d)-Date.parse(r.date))<=10*864e5)); if(dup) return false; seen.add({a:r.amount,d:r.date}); return true; })
+   .map(f=>({f,r:f.reading,date:f.reading.date||'',due:f.reading.due||(f.reading.date?addDays(f.reading.date,30):'')})).sort((a,b)=>(a.due||'').localeCompare(b.due||''))
+   .map(({f,r,date,due})=>{
+    // 外貨（または外貨の金額が書いてある請求書）は、カードの円換算とずれるので5%まで。円の金額が無いときは外貨×140〜175円で探す
+    const fx=(r.currency&&r.currency!=='JPY')||r.amount_foreign!=null;
+    const word=(String(r.partner||'').match(/[A-Za-z]{4,}/)||[''])[0].toUpperCase();   // 海外サービスは名前がカード明細に英字で出る
+    const near=o=>fx?((Math.abs(o.amt-r.amount)<=Math.max(50,r.amount*0.05)||(r.amount_foreign&&o.amt>=r.amount_foreign*140&&o.amt<=r.amount_foreign*175))&&(!word||String(o.rem).toUpperCase().includes(word))):o.amt===r.amount;
+    const inWin=o=>(!date||o.date>=addDays(date,fx?-3:-7))&&(!due||o.date<=addDays(due,90));
+    const ref=due||date;   // 同じ金額が毎月あるので、期日にいちばん近い支払いを当てる
+    let m=outf.filter(o=>!usedB.has(o.id)&&near(o)&&inWin(o)).sort((a,b)=>Math.abs(Date.parse(a.date)-Date.parse(ref))-Math.abs(Date.parse(b.date)-Date.parse(ref)))[0];
+    if(!m&&fx&&word) m=outf.filter(o=>!usedB.has(o.id)&&o.cr==='未払金'&&Math.abs(o.amt-r.amount)<=Math.max(50,r.amount*0.05)&&date&&Math.abs(Date.parse(o.date)-Date.parse(date))<=3*864e5)[0];   // カード明細の名前が違う海外サービス（例：Genspark）
+    // 精算書（相手から入金されるもの）は入金の方で探す
+    if(!m){ const d=dep.find(d=>!usedB.has(d.id2)&&d.amt===r.amount&&inWin(d)); if(d) m={...d,id:d.id2,cr:'入金'}; }
+    if(m) usedB.add(m.id);
+    const key='B:'+f.path; const st=MT.ok[key]?(MT.ok[key].hold?'hold':'ok'):m?'paid':(due&&due<cutoff)?'ng':'wait';
+    return {key,st,date,due,total:r.amount,partner:r.partner,title:String(r.title||f.name).replace(/&amp;/g,'&'),path:f.path,m}; }).sort((a,b)=>(b.due||'').localeCompare(a.due||''));
+  // ③ 口座から出たのに資料が無いもの（カードの利用は明細が資料になるので、銀行から出たものだけ）
+  const rf=readFiles();
+  MT.C=outf.filter(o=>BANK.includes(o.cr)&&!NO_DOC.has(o.acc)&&o.acc&&!o.vf&&!(o.acc==='支払手数料'&&o.amt<=1000)).map(o=>{
+    const has=rf.some(f=>f.reading.amount===o.amt&&f.reading.date&&Math.abs(Date.parse(f.reading.date)-Date.parse(o.date))<=12*864e5);
+    const key='C:'+o.n; return {...o,key,st:(MT.ok[key]||MT.ok['ACC:'+o.acc])?'ok':has?'paid':'ng'}; }).sort((a,b)=>b.date.localeCompare(a.date));
+  MT.alerts=MT.A.filter(x=>x.st==='ng').length+MT.B.filter(x=>x.st==='ng').length;   // 資料のない出金は出さない（社長 2026-12-20「そんなものは全部外せ」）
+}
+// 照合の表を月ごとにまとめる（新しい月から）
+function mtGroup(L,row){ const g={}; L.forEach(x=>{ const k=(x.date||'').slice(0,7)||'日付なし'; (g[k]=g[k]||[]).push(x); });
+  return Object.keys(g).sort().reverse().map(k=>{ const a=g[k], ng=a.filter(x=>x.st==='ng').length, ok=a.filter(x=>x.st==='paid'||x.st==='ok').length, w=a.filter(x=>x.st==='wait').length, h=a.filter(x=>x.st==='hold').length, sum=a.reduce((t,x)=>t+(x.total||0),0);
+    const lab=k==='日付なし'?k:`${k.slice(0,4)}年${+k.slice(5)}月`;
+    return `<tr class="mt-mon"><td colspan="7"><b>${lab}</b>　${a.length}件・${sum.toLocaleString()}円<span>${ok?`確認できた ${ok}`:''}${w?`　期日前 ${w}`:''}${h?`　保留 ${h}`:''}${ng?`　<em>ありません ${ng}</em>`:''}</span></td></tr>`+a.map(row).join(''); }).join(''); }
+// 月のタブ：MT.mon[タブ] に選んだ月（'' はすべて）。最初は一番新しい月
+function mtMon(all){ const g={}; all.forEach(x=>{ const k=(x.date||'').slice(0,7)||'日付なし'; (g[k]=g[k]||[]).push(x); });
+  const ks=Object.keys(g).sort().reverse(); MT.mon=MT.mon||{}; if(MT.mon[MT.tab]===undefined||(MT.mon[MT.tab]&&!g[MT.mon[MT.tab]])) MT.mon[MT.tab]=ks[0]||'';
+  const cur=MT.mon[MT.tab]; const lab=k=>k==='日付なし'?k:`${k.slice(0,4)}年${+k.slice(5)}月`;
+  MT.monBar=ks.length>1?`<div class="mt-mons"><button class="${cur===''?'on':''}" data-mm="">すべて<small>${all.length}</small></button>${ks.map(k=>{ const ng=g[k].filter(x=>x.st==='ng').length; return `<button class="${cur===k?'on':''}" data-mm="${k}">${lab(k)}<small>${g[k].length}</small>${ng?`<i>${ng}</i>`:''}</button>`; }).join('')}</div>`:'';
+  return cur?(g[cur]||[]):all; }
+V.match = () => {
+  if(!MT.ivTried) setTimeout(ensureBills,0);
+  if(!MT.jn){ if(!MT.loading&&!MT.err) setTimeout(loadMT,0); return `<h2>入出金の照合</h2><div class="empty-state">${MT.err?'読み込めませんでした：'+esc(MT.err):'銀行の明細と請求書を読み込んでいます…'}</div>`; }
+  const y=n=>Number(n||0).toLocaleString()+'円', md=d=>d?d.slice(5).replace('-','/'):'—';
+  const cnt=a=>a.filter(x=>x.st==='ng').length;
+  const tabs=[['入金','① 出した請求書の入金',MT.A],['支払','② 届いた請求書の支払い',MT.B]].map(([k,l,a])=>`<button class="btn ${MT.tab===k?'primary':''}" data-mt="${k}">${l}${cnt(a)?`<span class="mt-n">${cnt(a)}</span>`:''}</button>`).join('');
+  const badge=s=>({ng:'<span class="rd-st ng">ありません</span>',wait:'<span class="rd-st wait">期日前</span>',paid:'<span class="rd-st ok">確認できました</span>',ok:'<span class="rd-st ok">確認済み（手動）</span>',hold:'<span class="rd-st wait">保留</span>'}[s]);
+  const note=x=>MT.ok[x.key]&&MT.ok[x.key].note?`<div class="small">${esc(MT.ok[x.key].note)}</div>`:'';
+  const okBtn=x=>x.st==='ng'?`<button class="btn" data-mtok="${esc(x.key)}">確認した</button>`:(x.st==='ok'||x.st==='hold')?`<button class="btn ghost" data-mtun="${esc(x.key)}">取り消す</button>`:'';
+  let body='';
+  if(MT.tab==='入金'){ const L=mtMon(MT.A);
+    body=`<p class="lead">クラウド請求書で出した請求書ごとに、銀行への入金を探します（金額が同じか、振込手数料分（1,000円まで）少ない入金）。期日を過ぎても見つからないものが赤です。</p>`+
+    (L.length?`<table><thead><tr><th>状態</th><th>請求日</th><th>期日</th><th>取引先・件名</th><th class="r">金額</th><th>入金</th><th></th></tr></thead><tbody>${mtGroup(L,x=>`<tr class="${x.st==='ng'?'mt-ng':''}"><td>${badge(x.st)}</td><td>${md(x.date)}</td><td>${md(x.due)}</td><td>${esc(x.partner||'')}<br><span class="small">No.${esc(x.number||'')} ${esc(x.title||'')}</span></td><td class="r num">${y(x.total)}</td><td class="small">${x.m?`${md(x.m.date)} ${y(x.m.amt)}（仕訳${x.m.n}）`:''}</td><td>${okBtn(x)}${note(x)}</td></tr>`)}</tbody></table>`:`<div class="empty-state">${MT.ivBusy?'クラウド請求書から出した請求書を取り込んでいます…':MT.ivErr?'クラウド請求書を取り込めませんでした：'+esc(MT.ivErr):'出した請求書はありません。'}</div>`);
+  } else if(MT.tab==='支払'){ const L=mtMon(MT.B);
+    body=`<p class="lead">読み取った請求書ごとに、銀行・カードから同じ金額の支払いを探します。期日を過ぎても見つからないものが赤です。${(()=>{ const n=allFiles().filter(f=>!f.reading&&READ_EXT.includes(extOf(f.name))&&fstat(f)==='未処理').length; return n?`<br>まだ読み取っていない資料が ${n}件あります。<a data-go="reading">読み取りの確認</a>の「まだ読み取っていない ○件を読み取る」を押すと、ここで照合されます。`:''; })()}</p>`+
+    (L.length?`<table><thead><tr><th>状態</th><th>日付</th><th>期日</th><th>相手先・内容</th><th class="r">金額</th><th>支払い</th><th></th></tr></thead><tbody>${mtGroup(L,x=>`<tr class="${x.st==='ng'?'mt-ng':''}"><td>${badge(x.st)}</td><td>${md(x.date)}</td><td>${md(x.due)}</td><td>${esc(x.partner||'')}<br><span class="small">${esc(x.title||'')}</span></td><td class="r num">${y(x.total)}</td><td class="small">${x.m?`${md(x.m.date)} ${esc(x.m.cr==='未払金'?'カード':x.m.cr==='入金'?'入金':'銀行')}（仕訳${x.m.n}）`:''}</td><td>${okBtn(x)}${note(x)}</td></tr>`)}</tbody></table>`:'<div class="empty-state">対象の請求書はまだありません。請求書をアップすると、読み取ったあとここに並びます。</div>');
+  } else { const L=MT.C.filter(x=>x.st!=='paid');
+    const accs={}; MT.C.forEach(x=>{ if(x.st==='ng'||MT.ok['ACC:'+x.acc]) accs[x.acc]=(accs[x.acc]||0)+(x.st==='ng'?1:0); });
+    const accBar=Object.keys(accs).length?`<div class="mt-acc"><span class="small">科目ごとにまとめて「資料は要らない」にできます（家賃・顧問料など）：</span>${Object.entries(accs).sort((a,b)=>b[1]-a[1]).map(([a,n])=>MT.ok['ACC:'+a]?`<button class="btn ghost" data-mtun="ACC:${esc(a)}">${esc(a)}（資料不要・取り消す）</button>`:`<button class="btn" data-mtok="ACC:${esc(a)}">${esc(a)} ${n}件</button>`).join('')}</div>`:'';
+    body=accBar+`<p class="lead">銀行から出たお金のうち、マネーフォワードに資料（証憑）が付いておらず、経理ノートにも同じ金額の資料がないものです。家賃など資料が要らないものは「確認した」を押すと次から赤になりません。カードの利用は明細が資料になるので外しています。</p>`+
+    (L.length?`<table><thead><tr><th>状態</th><th>日付</th><th>科目</th><th>摘要</th><th class="r">金額</th><th></th></tr></thead><tbody>${L.slice(0,200).map(x=>`<tr class="${x.st==='ng'?'mt-ng':''}"><td>${badge(x.st)}</td><td>${md(x.date)}</td><td>${esc(x.acc)}</td><td class="small">${esc(String(x.rem).slice(0,60))}<br>仕訳${x.n}</td><td class="r num">${y(x.amt)}</td><td>${okBtn(x)}</td></tr>`).join('')}</tbody></table>${L.length>200?`<p class="small">ほか ${L.length-200}件</p>`:''}`:'<div class="empty-state">資料のない出金はありません。</div>');
+  }
+  return `<h2>入出金の照合</h2>
+  <div class="rd-cost"><span>銀行の明細</span><b>${MT.cutoff?md(MT.cutoff)+' まで取り込み済み':'まだありません'}</b><span>この日までの分だけで「ありません」を判断しています</span><span>要確認 ${MT.alerts}件</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px">${tabs}</div>${MT.monBar||''}${body}`;
+};
+async function mtMark(key,on){
+  const v={...MT.ok}; if(on) v[key]={at:new Date().toISOString(),by:ME.email}; else delete v[key];
+  const {error}=await sb.from('settings').upsert({key:'recon_ok',value:v},{onConflict:'key'}); if(error){ toast('保存できませんでした：'+error.message); return; }
+  MT.ok=v; mtCalc(); render(); toast(on?'確認済みにしました':'取り消しました');
+}
+function bindMatch(){
+  document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{ MT.tab=b.dataset.mt; render(); });
+  document.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{ MT.mon[MT.tab]=b.dataset.mm; render(); });
+  document.querySelectorAll('[data-mtok]').forEach(b=>b.onclick=()=>mtMark(b.dataset.mtok,true));
+  document.querySelectorAll('[data-mtun]').forEach(b=>b.onclick=()=>mtMark(b.dataset.mtun,false));
+}
+
+/* ---------- 未処理・課題・決裁 ---------- */
+V.todo = () => { const t=todoFiles();
+  return `<h2>未処理の資料</h2><p class="lead">アップロードされて、まだ処理が終わっていない資料です。処理が済むまでここに残ります。</p>
+  ${t.length? `<table><thead><tr><th>アップ日</th><th>データ</th><th>資料</th><th></th><th></th></tr></thead><tbody>${t.map(f=>`<tr><td class="small num" style="width:96px">${new Date(f.mtime).toLocaleDateString('ja-JP')}</td><td class="small" style="width:170px">${esc(itemName(f.item))}・${esc(f.sub)}</td><td><a href="#" data-file="${esc(f.path)}">${esc(f.name)}</a></td><td style="width:80px"><span class="badge todo">未処理</span></td><td class="r" style="width:110px"><button class="btn" data-done="${esc(f.path)}">処理済にする</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty-state">未処理の資料はありません。</div>'}`; };
+V.issues = () => { const l=D.issues.slice().sort((a,b)=>(a.status==='解決済')-(b.status==='解決済')||b.createdAt.localeCompare(a.createdAt));
+  return `<h2>課題</h2><p class="lead">確認が必要なこと・未解決の問題です。解決したら、どう解決したかを残します。</p>
+  <div style="margin-bottom:14px"><button class="btn" data-addissue="">課題を追加</button></div>
+  ${l.length? l.map(issueCard).join('') : '<div class="empty-state">課題はありません。</div>'}`; };
+V.proposals = () => {
+  const list = D.proposals.slice().sort((a,b)=>(a.status==='決裁済')-(b.status==='決裁済'));
+  return `<h2>決裁待ち</h2><p class="lead">Claudeが出した処理案です。承認すると押印され、処理の履歴に移ります。</p>
+  ${list.length? list.map(p=>{ const open=p.status==='提案'||p.status==='確認待ち';
+    return `<article class="prop ${p.status==='決裁済'?'done':p.status==='差し戻し'?'back':''}" id="${p.id}">${p.status==='決裁済'?stampHtml(p.decidedAt,false,p.decidedBy):''}
+      <span class="part">${esc(p.part)}</span> <span class="small">${esc(p.date)}・${esc(p.status)}</span>
+      <h4>${esc(p.title)}</h4><div>${esc(p.detail)}</div><div class="sug"><strong>処理案：</strong>${esc(p.proposal)}</div>
+      ${p.comment?`<p class="small" style="margin:8px 0 0">コメント：${esc(p.comment)}</p>`:''}
+      ${open?`<div class="act"><input type="text" placeholder="コメント（任意）" data-c="${p.id}"><button class="btn shu" data-ok="${p.id}">承認して押印</button><button class="btn" data-ng="${p.id}">差し戻す</button></div>`:''}</article>`;}).join('') : '<div class="empty-state">決裁待ちの処理案はありません。</div>'}`;
+};
+function stampHtml(date,press,who){ const d=(date||'').slice(5).replace('-','/'); who=String(who||CFG.boss()).split(/[\s　]/)[0]; /* 印鑑は承認した人の名字 */ return `<div class="stamp${press?' press':''}" aria-label="${esc(who)} 承認 ${esc(date)}"><em>承認</em><small>${esc(d)}</small><b>${esc(who)}</b></div>`; }
+async function decide(id,ok){
+  const p=D.proposals.find(x=>x.id===id); const c=document.querySelector(`[data-c="${id}"]`);
+  p.comment=c?c.value.trim():''; p.status=ok?'決裁済':'差し戻し'; p.decidedAt=today(); p.decidedBy=(ME&&ME.name)||CFG.boss();
+  if(ok) D.entries.push({id:nextId('E',D.entries),date:today(),ym:p.ym,part:p.part,item:p.item,title:p.title,detail:p.detail+'\n処理：'+p.proposal+(p.comment?'\nコメント：'+p.comment:''),journals:p.journals||'',status:'決裁済',decidedBy:(ME&&ME.name)||CFG.boss(),decidedAt:today(),from:p.id});
+  await save({at:new Date().toISOString(),type:ok?'承認':'差し戻し',id,title:p.title,comment:p.comment});
+  render(); if(ok){ const a=document.getElementById(id); if(a){ a.querySelector('.stamp')?.remove(); a.insertAdjacentHTML('afterbegin',stampHtml(p.decidedAt,true,p.decidedBy)); } toast('承認しました'); } else toast('差し戻しました');
+}
+
+/* ---------- 労務（AI社労士）：給与・社会保険・年末調整のコントロールパネル ----------
+   データは settings の key='roumu' に置く（RLS：見るのはメンバー、書くのは owner）。マイナンバーは置かない。
+   法律で決まっている期限と準備の予定は、毎年ここで自動で作る（RMGEN）。土日・祝日は次の平日（給与の支給は前の平日）にずらす */
+const RM_HOL=new Set(['2026-01-01','2026-01-12','2026-02-11','2026-02-23','2026-03-20','2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23','2026-10-12','2026-11-03','2026-11-23',
+ '2027-01-01','2027-01-11','2027-02-11','2027-02-23','2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05','2027-07-19','2027-08-11','2027-09-20','2027-09-23','2027-10-11','2027-11-03','2027-11-23',
+ '2028-01-01','2028-01-10','2028-02-11','2028-02-23','2028-03-20','2028-04-29','2028-05-03','2028-05-04','2028-05-05','2028-07-17','2028-08-11','2028-09-18','2028-09-22','2028-10-09','2028-11-03','2028-11-23']);   // 祝日（毎年足す）
+const rmYmd=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+const rmD=s=>{ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const rmOff=d=>{ const dt=rmD(d); return dt.getDay()===0||dt.getDay()===6||RM_HOL.has(d); };
+const rmNext=d=>{ let dt=rmD(d); while(rmOff(rmYmd(dt))) dt.setDate(dt.getDate()+1); return rmYmd(dt); };
+const rmPrev=d=>{ let dt=rmD(d); while(rmOff(rmYmd(dt))) dt.setDate(dt.getDate()-1); return rmYmd(dt); };
+const rmAdd=(d,n)=>{ const dt=rmD(d); dt.setDate(dt.getDate()+n); return rmYmd(dt); };
+const rmLast=(y,m)=>rmYmd(new Date(y,m,0));
+const rmP=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const RM_DOCS={
+  pay:['勤怠（出勤日数・残業時間・休んだ日）','手当や通勤の変更があればその内容','入社・退社・扶養家族の変更があればその届け'],
+  gensen:['給与・賞与の支払いの記録（賃金台帳）','源泉所得税の納付書（納期の特例分の所得税徴収高計算書）'],
+  social:['保険料納入告知書（口座振替なら納入告知額・領収済額通知書）'],
+  labor:['労働保険の年度更新申告書（労働局から届く）','前の年の4月〜今年3月の賃金台帳（賃金の集計）','雇用保険に入っている人の一覧'],
+  santei:['算定基礎届（年金事務所から届く）','4〜6月の給与の記録（賃金台帳・出勤日数）'],
+  nencho_ask:['扶養控除等（異動）申告書（今年分と来年分）','基礎控除・配偶者控除等の申告書','保険料控除申告書','生命保険料・地震保険料の控除証明書、国民年金・iDeCoの証明書（あれば）','住宅ローン控除の申告書と年末残高証明書（あれば）','前の会社の源泉徴収票（今年入社した人）'],
+  nencho_out:['給与所得の源泉徴収票（本人に渡す）','給与支払報告書（個人別明細書・総括表）→ 1月1日の住所の市区町村','法定調書合計表 → 税務署'],
+  kakutei:['源泉徴収票（給与・年金）','医療費の領収書・明細','ふるさと納税の寄附金受領証明書','社会保険料・生命保険料・地震保険料の控除証明書','事業や不動産の収入の記録と経費の領収書（あれば）','マイナンバーカード（e-Taxで出すため）','去年の申告書の控え','還付を受ける口座']
+};
+function rmGen(){
+  const R=D.roumu||{}, c=R.conf||{}, out=[], y0=+today().slice(0,4);
+  const push=(id,date,kind,cat,title,o={})=>out.push({id:'g-'+id,date,kind,cat,title,auto:true,area:(cat==='税金'||cat==='個人の確定申告')?'会計':'労務',...o});
+  for(let y=y0-1;y<=y0+1;y++){
+    if(c.employees){
+      for(let m=1;m<=12;m++){ const pay=rmPrev(rmP(y,m,Math.min(c.payDay||25,+rmLast(y,m).slice(8))));
+        const pm=m===1?12:m-1;
+        push(`payprep-${y}-${m}`,rmPrev(rmAdd(pay,-4)),'準備','給与',`${pm}月分の給与を計算・確認・確定`,{short:`${pm}月分 給与の計算`,who:'Claudeが計算・社長が確定',how:'マネーフォワード クラウド給与で「確定」を押していただく',docs:RM_DOCS.pay});
+        push(`pay-${y}-${m}`,pay,'支払い','給与',`${pm}月分の給与を振り込む`,{short:`${pm}月分 給与の支給`,who:'社長',how:'確定した振込額を銀行で振り込んでいただく'});
+        if(c.social) push(`social-${y}-${m}`,rmNext(rmLast(y,m)),'支払い','社会保険',`${m===1?12:m-1}月分の社会保険料を納める（翌月末まで）`,{short:'社会保険料の納付',who:'社長（口座振替なら自動）',docs:RM_DOCS.social});
+      }
+      if(c.nokiTokurei){
+        push(`gensen-${y}-07`,rmNext(rmP(y,7,10)),'支払い','税金','源泉所得税（1〜6月分・納期の特例）を納める',{short:'源泉所得税（1〜6月分）',who:'社長',docs:RM_DOCS.gensen});
+        push(`gensenprep-${y}-07`,rmP(y,7,1),'準備','税金','1〜6月分の源泉所得税を集計して納付書を作る',{short:'源泉所得税の集計',who:'Claude',docs:RM_DOCS.gensen});
+        push(`gensen-${y}-01`,rmNext(rmP(y,1,20)),'支払い','税金','源泉所得税（前の年の7〜12月分・納期の特例）を納める',{short:'源泉所得税（7〜12月分）',who:'社長',docs:RM_DOCS.gensen});
+        push(`gensenprep-${y}-01`,rmNext(rmP(y,1,8)),'準備','税金','7〜12月分の源泉所得税を集計して納付書を作る',{short:'源泉所得税の集計',who:'Claude',docs:RM_DOCS.gensen});
+      }
+      if(c.labor){ push(`labor-${y}`,rmNext(rmP(y,7,10)),'提出','社会保険','労働保険の年度更新（申告と納付）',{from:rmP(y,6,1),short:'労働保険の年度更新',who:'Claudeが作成・社長が申告と納付',docs:RM_DOCS.labor});
+        push(`laborprep-${y}`,rmP(y,5,25),'準備','社会保険','労働保険の年度更新のために1年分の賃金を集計する',{short:'年度更新の準備',who:'Claude',docs:RM_DOCS.labor}); }
+      if(c.social){ push(`santei-${y}`,rmNext(rmP(y,7,10)),'提出','社会保険','社会保険の算定基礎届を出す',{from:rmP(y,7,1),short:'算定基礎届',who:'Claudeが作成・社長が提出',docs:RM_DOCS.santei});
+        push(`santeiprep-${y}`,rmP(y,6,25),'準備','社会保険','算定基礎届のために4〜6月の給与を集計する',{short:'算定基礎届の準備',who:'Claude',docs:RM_DOCS.santei}); }
+      push(`nencho-ask-${y}`,rmNext(rmP(y,11,10)),'準備','年末調整','年末調整の書類を従業員に頼む（締め切り11/20）',{short:'年末調整の書類を頼む',who:'Claudeが案内を作成・社長が渡す',docs:RM_DOCS.nencho_ask});
+      push(`nencho-calc-${y}`,rmNext(rmP(y,12,10)),'準備','年末調整','年末調整を計算して、12月の給与での精算額を確かめる',{short:'年末調整の計算',who:'Claudeが計算・社長が確認'});
+      push(`nencho-prep-${y}`,rmNext(rmP(y,1,15)),'準備','年末調整','源泉徴収票・給与支払報告書・法定調書合計表を作る',{short:'提出物を作る',who:'Claude',docs:RM_DOCS.nencho_out});
+      push(`nencho-out-${y}`,rmNext(rmP(y,1,31)),'提出','年末調整','源泉徴収票を渡す・給与支払報告書と法定調書合計表を出す',{short:'年末調整の提出',who:'Claudeが作成・社長が電子署名と送信',docs:RM_DOCS.nencho_out});
+    }
+    (R.personal||[]).forEach((p,i)=>{ const k=`kakutei-${p.name.replace(/\s/g,"")}-${y}`, nm=p.name;
+      push(k+'-docs',rmNext(rmP(y,1,20)),'準備','個人の確定申告',`${nm}：確定申告の書類を集める`,{short:`${nm} 書類集め`,who:nm+'さん・Claude',docs:RM_DOCS.kakutei});
+      push(k+'-calc',rmNext(rmP(y,2,10)),'準備','個人の確定申告',`${nm}：確定申告の計算をする`,{short:`${nm} 計算`,who:'Claude'});
+      push(k,rmNext(rmP(y,3,15)),'提出','個人の確定申告',`${nm}：確定申告を出して所得税を納める（振替納税なら4月下旬に引き落とし）`,{from:rmP(y,2,16),short:`${nm} 申告・納付`,who:nm+'さんが提出',docs:RM_DOCS.kakutei}); });
+  }
+  return out;
+}
+/* 予定：自動の予定と、個別の予定（tasks）をまとめる。済みは done[id] */
+function rmAll(area){ const R=D.roumu||{}, done=R.done||{};
+  const g=rmGen().map(x=>({...x, st:done[x.id]?'済':'まだ', done:done[x.id]}));
+  const t=(R.tasks||[]).map(x=>({area:x.area||'労務',id:x.id,date:x.due,from:x.from,kind:x.kind||'その他',cat:x.cat||'その他',title:x.title,short:x.short||x.title,who:x.who,how:x.how,note:x.note,docs:x.docs,st:x.st,done:x.done}));
+  return [...g,...t].filter(x=>x.date&&(!area||x.area===area)).sort((a,b)=>a.date.localeCompare(b.date)); }
+const rmDays = d => d ? Math.round((rmD(d) - rmD(today()))/864e5) : null;
+const rmSoon = (area='労務') => rmAll(area).filter(t=>t.st!=='済' && rmDays(t.date)<=30 && rmDays(t.date)>=-60);
+const rmDate = d => d ? `${+d.slice(5,7)}/${+d.slice(8,10)}` : '';
+const RM_WD='日月火水木金土';
+const rmKind = k => `<span class="rk rk-${({'準備':'prep','提出':'sub','支払い':'pay'})[k]||'etc'}">${esc(k)}</span>`;
+function rmDue(t){ if(t.st==='済') return `<span class="badge done">済み${t.done?' '+rmDate(t.done):''}</span>`;
+  const n=rmDays(t.date); if(n<0) return `<span class="badge ng">${-n}日過ぎ</span>`; if(n===0) return '<span class="badge ng">今日</span>';
+  return `<span class="badge ${n<=7?'ng':n<=30?'wait':'ok'}">あと${n}日</span>`; }
+function rmRow(t){ const owner=ME&&ME.role==='owner';
+  return `<tr class="${t.st==='済'?'rm-done':''}"><td class="num small" style="width:92px">${t.from?rmDate(t.from)+'〜':''}${rmDate(t.date)}（${RM_WD[rmD(t.date).getDay()]}）</td>
+    <td style="width:64px">${rmKind(t.kind)}</td>
+    <td><b>${esc(t.title)}</b> <span class="small">${esc(t.cat)}</span>${t.note?`<div class="small">${esc(t.note)}</div>`:''}
+      ${rmOnTag(t)}${t.docs&&t.docs.length?`<details class="rm-docs"><summary>必要な書類 ${t.docs.length}点</summary><ul>${t.docs.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></details>`:''}</td>
+    <td class="small" style="width:150px">${esc(t.who||'')}</td><td style="width:90px">${rmDue(t)}</td>
+    <td class="r" style="width:120px">${owner?(t.st==='済'?`<button class="btn ghost" data-rmundo="${esc(t.id)}">まだに戻す</button>`:`<button class="btn" data-rmdone="${esc(t.id)}">済みにする</button>`):''}</td></tr>`; }
+function rmYear(all){
+  const cats=['給与','社会保険','年末調整','税金','個人の確定申告','その他'];
+  const t0=today(); const ms=[]; for(let i=0;i<12;i++){ const dt=new Date(+t0.slice(0,4),+t0.slice(5,7)-1+i,1); ms.push(dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')); }
+  const used=cats.filter(c=>all.some(x=>x.cat===c&&ms.includes(x.date.slice(0,7))));
+  const cell=(c,ym)=>{ let xs=all.filter(x=>x.cat===c&&x.date.slice(0,7)===ym);
+    if(c==='給与'||(c==='社会保険')){ const reg=xs.filter(x=>/^g-(payprep|pay|social)-/.test(x.id)); const oth=xs.filter(x=>!reg.includes(x));
+      const pay=reg.find(x=>/^g-pay-/.test(x.id)); const soc=reg.find(x=>/^g-social-/.test(x.id));
+      xs=oth; const ch=[]; if(c==='給与'&&pay) ch.push(`<span class="rc pay ${pay.st==='済'||rmDays(pay.date)<0?'past':''}" title="${esc(pay.title)}">${+pay.date.slice(8)}日 給与</span>`);
+      if(c==='社会保険'&&soc) ch.push(`<span class="rc pay ${soc.st==='済'||rmDays(soc.date)<0?'past':''}" title="${esc(soc.title)}">${+soc.date.slice(8)}日 保険料</span>`);
+      return ch.join('')+xs.map(chip).join(''); }
+    return xs.map(chip).join(''); };
+  const chip=x=>`<span class="rc ${({'準備':'prep','提出':'sub','支払い':'pay'})[x.kind]||'etc'} ${x.st==='済'||rmDays(x.date)<0?'past':''}" title="${esc(x.title)}">${+x.date.slice(8)}日 ${esc(x.short||x.title)}</span>`;
+  return `<div class="rm-scroll"><table class="rm-year"><thead><tr><th></th>${ms.map(m=>`<th>${+m.slice(5)}月${m.slice(5)==='01'||m===ms[0]?`<span class="small">${m.slice(0,4)}</span>`:''}</th>`).join('')}</tr></thead>
+    <tbody>${used.map(c=>`<tr><th>${c}</th>${ms.map(m=>`<td>${cell(c,m)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function rmPress(){ return rmAll('労務').filter(t=>t.st!=='済'&&rmDays(t.date)<=30&&rmDays(t.date)>=-60&&/社長/.test(t.who||'')&&!/自動/.test(t.who||'')); }
+const RM_EMPTY = t => `<h2>${t}</h2><div class="empty-state">労務のデータがまだありません。</div>`;
+V.roumu = () => {
+  const R=D.roumu; if(!R) return RM_EMPTY('労務のトップ');
+  const all=rmAll('労務'), open=all.filter(t=>t.st!=='済');
+  const near=open.filter(t=>rmDays(t.date)<=60 && rmDays(t.date)>=-60);
+  const press=rmPress();
+  const doneRecent=all.filter(t=>t.st==='済').slice(-10).reverse();
+  const onl=RM_ONLINE.filter(x=>rmOnSt(x.id)!=='済').length;
+  const kpi=(ic,label,n,go)=>`<button class="kpi kpi2 ${n?'hot':'calm'}" data-go="${go}"><span class="kh"><span class="ic">${ico(ic)}</span>${label}</span><span class="kv">${n}<small>件</small></span></button>`;
+  return `<h2>労務のトップ</h2><p class="lead">給与・社会保険・労働保険・年末調整の、法律で決まっている期限と準備の予定です。期限が土日・祝日のときは、ずらした日で出しています。確定・送信・振込・納付は社長が行います。源泉所得税の納付と個人の確定申告は、経理ノートの「税金の予定」にあります。</p>
+  <div class="hero">${kpi('prop','押していただく所（30日以内）',press.length,'roumu')}${kpi('roumu','30日以内の期限',rmSoon('労務').length,'rmyear')}${kpi('todo','オンライン申請の準備：まだ',onl,'online')}</div>
+  ${press.length?`<div class="report ng rm-press"><h3><span class="badge ng">${press.length}件</span>社長に押していただく所（30日以内）</h3><ul>${press.map(t=>`<li><b>${esc(t.title)}</b>（${rmDate(t.date)}まで）${t.how?`：${esc(t.how)}`:''}</li>`).join('')}</ul></div>`:''}
+  <h3 class="rm-h">これから60日の予定</h3><p class="small">「必要な書類」を押すと、準備する書類が開きます。</p>${near.length?`<table><tbody>${near.map(rmRow).join('')}</tbody></table>`:'<div class="empty-state">60日以内の予定はありません。</div>'}
+  <h3 class="rm-h">最近済んだこと</h3>${doneRecent.length?`<table><tbody>${doneRecent.map(rmRow).join('')}</tbody></table>`:'<div class="empty-state">まだありません。</div>'}
+  <p class="small">データの最終更新：${esc(R.updatedAt||'')}</p>`;
+};
+V.rmyear = () => { const R=D.roumu; if(!R) return RM_EMPTY('1年の予定表');
+  return `<h2>1年の予定表</h2><p class="small rm-legend">${rmKind('準備')} 準備　${rmKind('提出')} 申告・提出　${rmKind('支払い')} 支払い・納付　灰色は済み・過ぎたもの。マウスを乗せると内容が出ます。</p>${rmYear(rmAll('労務'))}`; };
+V.rmpay = () => { const R=D.roumu; if(!R) return RM_EMPTY('給与の比べ表');
+  const pays=(R.payrolls||[]).slice().sort((a,b)=>a.ym.localeCompare(b.ym));
+  const cell=(p,k,prev)=>{ if(p[k]==null) return '<td class="r num">—</td>'; const d=prev&&prev[k]!=null?p[k]-prev[k]:0;
+    return `<td class="r num">${yen(p[k])}${d?`<div class="small" style="color:var(--shu)">${d>0?'+':''}${yen(d)}</div>`:''}</td>`; };
+  const payRows=pays.map((p,i)=>{ const prev=i?pays[i-1]:null;
+    return `<tr><td class="small">${+p.ym.slice(5)}月分<br><span class="num">${rmDate(p.pay)}支給</span></td>${cell(p,'base',prev)}${cell(p,'commute',prev)}${cell(p,'gross',prev)}${cell(p,'social',prev)}${cell(p,'koyo',prev)}${cell(p,'tax',prev)}${cell(p,'net',prev)}
+      <td><span class="badge ${/済|確定/.test(p.st)?'done':'open'}">${esc(p.st)}</span>${p.note?`<div class="small">${esc(p.note)}</div>`:''}</td></tr>`; }).join('');
+  return `<h2>給与の比べ表</h2><p class="small">赤い数字は前の月との差です。</p>
+  <div class="rm-scroll"><table><thead><tr><th>月</th><th class="r">給与</th><th class="r">通勤手当</th><th class="r">総支給</th><th class="r">社会保険料</th><th class="r">雇用保険料</th><th class="r">所得税</th><th class="r">振込額</th><th>状態</th></tr></thead><tbody>${payRows}</tbody></table></div>`; };
+V.rmemp = () => { const R=D.roumu; if(!R) return RM_EMPTY('従業員');
+  const emp=(R.employees||[]).map(e=>`<section class="rm-emp"><h3>${esc(e.name)} <span class="small">${esc(e.type||'')}</span></h3>
+    <ul class="lines">${(e.info||[]).map(([k,v])=>`<li><span class="k">${esc(k)}</span><span>${esc(v)}</span></li>`).join('')}</ul>
+    <table><thead><tr><th>書類・手続き</th><th style="width:110px">状態</th></tr></thead><tbody>${(e.docs||[]).map(d=>`<tr><td>${esc(d.name)}${d.note?`<div class="small">${esc(d.note)}</div>`:''}</td><td><span class="badge ${d.st==='済'?'done':d.st==='まだ'?'todo':'open'}">${esc(d.st)}</span></td></tr>`).join('')}</tbody></table></section>`).join('');
+  return `<h2>従業員</h2>${emp||'<div class="empty-state">従業員の登録がありません。</div>'}`; };
+V.rmco = () => { const R=D.roumu; if(!R) return RM_EMPTY('会社の届出・取り決め');
+  return `<h2>会社の届出・取り決め</h2><ul class="lines rm-co">${(R.company||[]).map(([k,v])=>`<li><span class="k">${esc(k)}</span><span>${esc(v)}</span></li>`).join('')}</ul>`; };
+V.rmlog = () => { const R=D.roumu; if(!R) return RM_EMPTY('労務の履歴');
+  return `<h2>労務の履歴</h2><table><tbody>${(R.log||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(l=>`<tr><td class="num small" style="width:96px">${esc(l.date)}</td><td>${esc(l.text)}</td></tr>`).join('')}</tbody></table>`; };
+V.zeimu = () => {
+  const R=D.roumu; if(!R) return `<h2>税金の予定</h2><div class="empty-state">データがまだありません。</div>`;
+  const all=rmAll('会計'), open=all.filter(t=>t.st!=='済'); const near=open.filter(t=>rmDays(t.date)<=60 && rmDays(t.date)>=-60);
+  const owner=ME&&ME.role==='owner'; const c=R.conf||{};
+  return `<h2>税金の予定</h2><p class="lead">源泉所得税の納付と、個人の確定申告の期限と準備の予定です。期限が土日・祝日のときは、ずらした日で出しています。給与・社会保険・年末調整は「労務」にあります。</p>
+  <ul class="lines rm-co"><li><span class="k">源泉所得税の納め方</span><span>${c.nokiTokurei?'納期の特例（7月10日・1月20日の年2回）':'毎月10日'}</span></li></ul>
+  <h3 class="rm-h">1年の予定表</h3><p class="small rm-legend">${rmKind('準備')} 準備　${rmKind('提出')} 申告・提出　${rmKind('支払い')} 支払い・納付　灰色は済み・過ぎたもの。</p>${rmYear(all)}
+  <h3 class="rm-h">これから60日の予定</h3>${near.length?`<table><tbody>${near.map(rmRow).join('')}</tbody></table>`:'<div class="empty-state">60日以内の予定はありません。</div>'}
+  <h3 class="rm-h">個人の確定申告</h3><p class="small">名前を足すと、書類集め（1月）・計算（2月）・申告と納付（3/15）が予定表に入ります。</p>
+  <ul class="lines rm-co">${(R.personal||[]).map((p,i)=>`<li><span class="k">${esc(p.name)}</span><span>${esc(p.note||'')}</span>${owner?`<button class="btn ghost" data-rmpdel="${i}" style="margin-left:auto">外す</button>`:''}</li>`).join('')||'<li class="small">まだいません。</li>'}</ul>
+  ${owner?`<div class="rm-add"><input type="text" id="rmPName" placeholder="名前（例：山田 太郎）"><input type="text" id="rmPNote" placeholder="メモ（例：役員報酬など）"><button class="btn primary" id="rmPAdd">確定申告の予定を足す</button></div>`:''}
+  <h3 class="rm-h">最近済んだこと</h3>${all.filter(t=>t.st==='済').slice(-10).reverse().map(rmRow).join('')?`<table><tbody>${all.filter(t=>t.st==='済').slice(-10).reverse().map(rmRow).join('')}</tbody></table>`:''}`;
+};
+/* ---------- オンライン申請の準備（e-Tax・eLTAX・e-Gov・納付）。状態は roumu.onlineSt[id] に置く ---------- */
+const RM_ONLINE=[
+ {id:'gbiz',sys:'GビズID',title:'GビズIDプライムを取る（会社の代表者のアカウント）',
+  why:'e-Gov（社会保険・労働保険の届出）にログインでき、多くの手続で電子証明書が要らなくなります。法人のe-Taxにもログインできます。',
+  steps:['GビズIDのページで「GビズIDプライム作成」を選ぶ','代表者のマイナンバーカードとスマホの「GビズIDアプリ」で申し込む（書類を郵送する方法もありますが、時間がかかります）','届いたIDでログインできるか確かめる'],
+  links:[['GビズID','https://gbiz-id.go.jp/']]},
+ {id:'card',sys:'マイナンバーカード',title:'代表者のマイナンバーカードで電子署名ができるようにする',
+  why:'eLTAXで給与支払報告書を出すときや、個人の確定申告をe-Taxで出すときの電子署名に使います。',
+  steps:['署名用電子証明書のパスワード（英数字6〜16文字）を覚えているか確かめる（5回間違えるとロック）','電子証明書の有効期限が切れていないか確かめる','カードを読むICカードリーダーか、読み取りに対応したスマホを用意する'],
+  links:[['e-Taxの始め方','https://www.e-tax.nta.go.jp/start/']]},
+ {id:'etax',sys:'e-Tax',title:'e-Taxの利用を始める（利用者識別番号を取る）',
+  why:'源泉所得税の納付書の送信、法定調書合計表の提出、ダイレクト納付に使います。',
+  steps:['e-Taxソフト（WEB版）から開始届出書を送る','表示された利用者識別番号と暗証番号を控える（GビズIDでログインする方法もあります）','ログインして利用者情報（会社の名前・住所）を登録する'],
+  links:[['e-Taxの始め方','https://www.e-tax.nta.go.jp/start/']]},
+ {id:'direct',sys:'e-Tax',title:'ダイレクト納付の届出（源泉所得税を口座から引き落とす）',
+  why:'納付書を作って送ったあと、届け出た口座から期日に自動で引き落とせます。',
+  steps:['使う銀行がダイレクト納付に対応しているか確かめる','ダイレクト納付利用届出書を書いて、所轄の税務署に出す（法人は書面。使えるまで1か月ほどかかります）','e-Taxのメッセージボックスに登録完了の通知が届いたら使える'],
+  links:[['ダイレクト納付（国税庁）','https://www.nta.go.jp/taxes/nozei/nofu/index.htm']]},
+ {id:'eltax',sys:'eLTAX',title:'eLTAXの利用を始める（給与支払報告書・源泉徴収票を一度に出す）',
+  why:'給与支払報告書を市区町村へ出すときに使います。eLTAXから出すと、源泉徴収票の税務署への提出も一度で済みます。',
+  steps:['eLTAXのPCdesk（WEB版）から「利用届出（新規）」を出して、利用者IDと暗証番号を受け取る','PCdeskで電子証明書（代表者のマイナンバーカード）を登録する','一度に出すために、PCdeskにe-Taxの利用者識別番号も登録する'],
+  links:[['eLTAX','https://www.eltax.lta.go.jp/']]},
+ {id:'egov',sys:'e-Gov',title:'e-Gov電子申請の準備（社会保険・労働保険の届出）',
+  why:'算定基礎届・労働保険の年度更新・入社や退社の届出をオンラインで出します。',
+  steps:['e-Govの電子申請に「GビズIDでログイン」できるか確かめる','パソコンに「e-Gov電子申請アプリケーション」を入れる','事業所番号（年金事務所）と労働保険番号を手元に用意する'],
+  links:[['e-Gov電子申請','https://shinsei.e-gov.go.jp/'],['日本年金機構（GビズID）','https://www.nenkin.go.jp/denshibenri/denshishinsei/gbiz-id.html']]},
+ {id:'laborpay',sys:'e-Gov',title:'労働保険料をオンラインで納める準備',
+  why:'年度更新をe-Govで出したあと、保険料をネットバンキングで納めます。',
+  steps:['会社の口座でネットバンキング（ペイジーが使えるもの）が使えるか確かめる'],
+  links:[['e-Gov電子申請','https://shinsei.e-gov.go.jp/']]},
+ {id:'mf',sys:'マネーフォワード',title:'マネーフォワード クラウド給与から提出用のデータを出せるようにする',
+  why:'源泉徴収票・給与支払報告書・算定基礎届などを、手で入れ直さずに出すためです。',
+  steps:['クラウド給与の年末調整の画面で、eLTAX・e-Tax用のファイルを出せるか確かめる','会社の番号（労働保険番号・事業所番号）が登録されているか確かめる'],
+  links:[]}
+];
+const RM_NEED={'g-nencho-out':['card','etax','eltax','mf'],'g-nencho-prep':['eltax','mf'],'g-gensen':['etax','direct'],'g-labor':['gbiz','egov','laborpay'],'g-santei':['gbiz','egov','mf'],'g-kakutei':['card']};
+function rmNeed(id){ const k=Object.keys(RM_NEED).find(p=>id.startsWith(p+'-')&&!id.startsWith(p+'prep')); return k?RM_NEED[k]:null; }
+const rmOnSt = id => (((D.roumu||{}).onlineSt||{})[id]||{}).st || '未確認';
+function rmOnTag(t){ const ids=rmNeed(t.id); if(!ids) return ''; const ok=ids.filter(i=>rmOnSt(i)==='済').length;
+  return `<a class="rm-on ${ok<ids.length?'ng':''}" data-go="online">オンライン申請の準備 ${ok}/${ids.length} 済み →</a>`; }
+V.online = () => {
+  const R=D.roumu; if(!R) return `<h2>オンライン申請の準備</h2><div class="empty-state">データがまだありません。</div>`;
+  const owner=ME&&ME.role==='owner'; const st=R.onlineSt||{};
+  const used=id=>{ const all=rmAll(); const xs=all.filter(t=>t.st!=='済'&&(rmNeed(t.id)||[]).includes(id)&&rmDays(t.date)>=0).slice(0,2); return xs.map(t=>`${rmDate(t.date)} ${esc(t.short||t.title)}`).join('、'); };
+  const n=RM_ONLINE.filter(x=>(st[x.id]||{}).st!=='済').length;
+  return `<h2>オンライン申請の準備</h2><p class="lead">申告・届出・納付をオンラインで出すために、先に済ませておくことです。一度済ませれば毎年使えます。手続によっては使えるまで1か月ほどかかるものがあるので、期限の前に済ませてください。</p>
+  <div class="report ${n?'wait':''}"><h3><span class="badge ${n?'wait':'ok'}">${n?'まだ '+n+'件':'すべて済み'}</span>${RM_ONLINE.length}件のうち ${RM_ONLINE.length-n}件が済み</h3></div>
+  ${RM_ONLINE.map(x=>{ const s=st[x.id]||{}; const u=used(x.id);
+    return `<section class="rm-emp rm-onl"><div class="rm-onh"><span class="badge ${s.st==='済'?'done':s.st==='まだ'?'todo':'open'}">${esc(s.st||'未確認')}${s.date?' '+rmDate(s.date):''}</span><span class="small">${esc(x.sys)}</span><b>${esc(x.title)}</b>
+      ${owner?(s.st==='済'?`<button class="btn ghost" data-ondone="${x.id}" data-on="0">まだに戻す</button>`:`<button class="btn primary" data-ondone="${x.id}" data-on="1">済みにする</button>`):''}</div>
+      ${s.note?`<p class="rm-onnote">${esc(s.note)}</p>`:''}<p class="small" style="margin:6px 0">${esc(x.why)}${u?`<br><b>次に使う予定：</b>${u}`:''}</p>
+      <details class="rm-docs" ${s.st==='済'?'':'open'}><summary>やり方 ${x.steps.length}つ</summary><ol>${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+      ${x.links.length?`<p class="small">${x.links.map(([l,h])=>`<a href="${h}" target="_blank" rel="noopener">${esc(l)}のページを開く ↗</a>`).join('　')}</p>`:''}</details></section>`; }).join('')}`;
+};
+function bindOnline(){ document.querySelectorAll('[data-ondone]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.ondone, on=b.dataset.on==='1'; const x=RM_ONLINE.find(o=>o.id===id);
+  const snap=JSON.stringify(D.roumu); D.roumu.onlineSt=D.roumu.onlineSt||{};
+  if(on) D.roumu.onlineSt[id]={st:'済',date:today()}; else D.roumu.onlineSt[id]={st:'まだ'};
+  (D.roumu.log=D.roumu.log||[]).push({date:today(),text:(on?'オンライン申請の準備 済み：':'オンライン申請の準備 まだに戻した：')+x.title});
+  if(await rmSave('オンライン申請の準備',id)) toast(on?'済みにしました':'まだに戻しました'); else D.roumu=JSON.parse(snap); render(); }); }
+async function rmSave(type,id){
+  if(!ME||ME.role!=='owner'){ toast('閲覧のみの権限です'); return false; }
+  D.roumu.updatedAt=today();
+  const {error}=await sb.from('settings').upsert({key:'roumu',value:D.roumu},{onConflict:'key'});
+  if(error){ toast('保存できませんでした：'+error.message); return false; }
+  await sb.from('activity_log').insert({actor:ME.email,data:{type,id}}); return true;
+}
+function rmSetDone(id,on){ const R=D.roumu; const t=(R.tasks||[]).find(x=>x.id===id); const x=rmAll().find(a=>a.id===id); if(!x) return null;
+  const snap=JSON.stringify(R);
+  if(t){ if(on){ t.st='済'; t.done=today(); } else { t.st='まだ'; delete t.done; } }
+  else { R.done=R.done||{}; if(on) R.done[id]=today(); else delete R.done[id]; }
+  (R.log=R.log||[]).push({date:today(),text:(on?'済み：':'まだに戻した：')+x.title}); return snap; }
+function bindRoumu(){
+  const act=(id,on)=>async()=>{ const snap=rmSetDone(id,on); if(snap==null) return;
+    if(await rmSave(on?'労務を済みに':'労務をまだに戻す',id)) toast(on?'済みにしました':'まだに戻しました'); else D.roumu=JSON.parse(snap); render(); };
+  document.querySelectorAll('[data-rmdone]').forEach(b=>b.onclick=act(b.dataset.rmdone,true));
+  document.querySelectorAll('[data-rmundo]').forEach(b=>b.onclick=act(b.dataset.rmundo,false));
+  const add=document.getElementById('rmPAdd'); if(add) add.onclick=async()=>{ const nm=document.getElementById('rmPName').value.trim().slice(0,40), nt=document.getElementById('rmPNote').value.trim().slice(0,80);
+    if(!nm){ toast('名前を入れてください'); return; } const snap=JSON.stringify(D.roumu);
+    (D.roumu.personal=D.roumu.personal||[]).push({name:nm,note:nt}); (D.roumu.log=D.roumu.log||[]).push({date:today(),text:'個人の確定申告の予定を足した：'+nm});
+    if(await rmSave('個人の確定申告を追加',nm)) toast('予定に足しました'); else D.roumu=JSON.parse(snap); render(); };
+  document.querySelectorAll('[data-rmpdel]').forEach(b=>b.onclick=async()=>{ const i=+b.dataset.rmpdel; const snap=JSON.stringify(D.roumu); const p=D.roumu.personal[i];
+    D.roumu.personal.splice(i,1); (D.roumu.log=D.roumu.log||[]).push({date:today(),text:'個人の確定申告の予定を外した：'+p.name});
+    if(await rmSave('個人の確定申告を外す',p.name)) toast('外しました'); else D.roumu=JSON.parse(snap); render(); });
+}
+
+/* ---------- 履歴・決めごと・アドバイス ---------- */
+V.history = () => {
+  const f = V.history.f || (V.history.f={item:'',ym:''});
+  const rows = D.entries.filter(e=>(!f.item||itemOf(e)===f.item)&&(!f.ym||e.ym===f.ym)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  return `<h2>処理の履歴</h2><p class="lead">決めた処理と、その理由の記録です。行を押すと詳しい内容が開きます。</p>
+  <div class="filters"><select id="fItem"><option value="">すべてのデータ</option>${ITEMS.map(i=>`<option value="${i.key}" ${f.item===i.key?'selected':''}>${esc(i.name)}</option>`).join('')}</select>
+  <select id="fYm"><option value="">すべての月</option>${D.months.map(m=>`<option value="${m.ym}" ${f.ym===m.ym?'selected':''}>${m.ym.replace('-','年')}月</option>`).join('')}</select>
+  <span class="small">${rows.length}件</span><button class="btn" id="btnAdd" style="margin-left:auto">記録を追加</button></div>${entryTable(rows)}`;
+};
+V.rules = () => { const g={}; D.rules.forEach(r=>(g[r.part]=g[r.part]||[]).push(r.text));
+  return `<h2>決めごと</h2><p class="lead">仕訳や進め方について、${esc(CFG.boss())}さんが決めたルールです。処理案はこのルールに沿って出します。</p>
+  <div class="rules">${Object.entries(g).map(([p,t])=>`<section><h3>${esc(p)}</h3><ul>${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>`; };
+V.advice = () => `<h2>アドバイス</h2><p class="lead">月ごとの数字から気づいた点です。データがたまるほど具体的になります。</p>
+  ${D.advice.slice().reverse().map(a=>`<div class="adv"><span class="small num">${esc(a.date)}</span><h4>${esc(a.title)}</h4><p>${esc(a.body)}</p></div>`).join('')}`;
+
+
+/* ---------- 分析 ---------- */
+V.analysis = () => {
+  const m = D.months.find(x=>x.ym===curYm) || D.months[0];
+  if(!m) return `<h2>分析</h2><p class="lead">まだ月ごとの数字がありません。会計ソフトから取り込むと、ここに出ます。</p>`;
+  const max = Math.max(...D.months.map(x=>Math.abs(x.ordinary||0)),1);
+  const strip = D.months.map(x=>{ const h=x.ordinary==null?0:Math.max(4,Math.round(Math.abs(x.ordinary)/max*46)); const bar=x.ordinary==null?'':(x.ordinary>=0?`<b style="bottom:50%;height:${h}%"></b>`:`<b class="loss" style="top:50%;height:${h}%"></b>`);
+    return `<button class="m${x.ordinary==null?' empty':''}" aria-pressed="${x.ym===curYm}" data-ym="${x.ym}"><span class="mn">${ymLabel(x.ym)}</span><span class="bar">${bar}</span><span class="val num">${man(x.ordinary)}</span><span class="st">${esc(x.status)}</span></button>`; }).join('');
+  const cum = D.months.filter(x=>x.ordinary!=null && x.ym<=curYm).reduce((s,x)=>s+x.ordinary,0);
+  const cumS = D.months.filter(x=>x.sales!=null && x.ym<=curYm).reduce((s,x)=>s+x.sales,0);
+  return `<h2>分析</h2><p class="lead">マネーフォワードから取り込んだ数字をもとにした月次の分析です。月を押すと切り替わります。</p>
+  <div class="strip-head"><h3 style="margin:0">月ごとの経常利益</h3><span class="small">斜線は赤字。減価償却などの決算整理分は${CFG.fyEndLabel()}にまとめて計上</span></div>
+  <div class="months" style="margin-top:8px">${strip}</div>
+  <div class="figs" style="margin-top:16px">
+    <div class="fig"><div class="k">${ymLabel(m.ym)}の売上高</div><div class="v num">${yen(m.sales)}</div></div>
+    <div class="fig"><div class="k">${ymLabel(m.ym)}の経常利益</div><div class="v num">${yen(m.ordinary)}</div></div>
+    <div class="fig"><div class="k">${CFG.fyStartMonth()}月から${ymLabel(m.ym)}までの累計（売上 ${man(cumS)}）</div><div class="v num">${m.ordinary==null?'—':yen(cum)}</div></div>
+  </div>
+  ${salesExtra()}
+  <div class="sect"><h3>アドバイス</h3>${D.advice.slice().reverse().map(a=>`<div class="adv"><span class="small num">${esc(a.date)}</span><h4>${esc(a.title)}</h4><p>${esc(a.body)}</p></div>`).join('')}</div>`;
+};
+
+/* ---------- 検索 ---------- */
+V.search = () => {
+  const q=Q.trim(); const hit=s=>String(s||'').toLowerCase().includes(q.toLowerCase());
+  const mk=s=>esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<mark>${m}</mark>`);
+  const E=D.entries.filter(e=>hit(e.title)||hit(e.detail)||hit(e.journals));
+  const I=D.issues.filter(x=>hit(x.title)||hit(x.detail)||hit(x.resolution));
+  const F=allFiles().filter(f=>hit(f.name)||hit(f.sub)).slice(0,60);
+  const R=D.rules.filter(r=>hit(r.text));
+  const V2=D.invoices.filter(i=>hit(i.vendor)||hit(i.journal)||hit(i.regno)).slice(0,40);
+  return `<h2>「${esc(q)}」の検索結果</h2><p class="lead">処理 ${E.length}件・課題 ${I.length}件・資料 ${F.length}件・請求書 ${V2.length}件・決めごと ${R.length}件</p><div class="res">
+  ${E.length?`<div class="sect"><h3>処理の履歴</h3><table><tbody>${E.map(e=>`<tr class="clickable" data-id="${e.id}"><td class="num small" style="width:96px">${esc(e.date)}</td><td class="small" style="width:150px">${esc(itemName(itemOf(e)))}</td><td>${mk(e.title)}</td><td class="small">${mk(e.journals)}</td></tr><tr class="detail" data-for="${e.id}" hidden><td colspan="4">${mk(e.detail).replace(/\n/g,'<br>')}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${I.length?`<div class="sect"><h3>課題</h3>${I.map(issueCard).join('')}</div>`:''}
+  ${F.length?`<div class="sect"><h3>資料</h3><table><tbody>${F.map(f=>`<tr><td class="small" style="width:170px">${esc(itemName(f.item))}・${esc(f.sub)}</td><td><a href="#" data-file="${esc(f.path)}">${mk(f.name)}</a></td><td style="width:80px"><span class="badge ${fstat(f)==='未処理'?'todo':'done'}">${fstat(f)}</span></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${V2.length?`<div class="sect"><h3>請求書</h3><table><tbody>${V2.map(i=>`<tr><td class="num small" style="width:96px">${esc(i.date)}</td><td class="small" style="width:110px">${esc(i.source)}</td><td>${(i.files||[]).length?`<a href="#" data-file="${esc(i.files[0])}">${mk(i.vendor)}</a>`:mk(i.vendor)}</td><td class="small">${esc(i.status)}</td><td class="small">${mk(i.journal)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${R.length?`<div class="sect"><h3>決めごと</h3><ul>${R.map(r=>`<li>${mk(r.text)}</li>`).join('')}</ul></div>`:''}
+  ${!E.length&&!I.length&&!F.length&&!R.length&&!V2.length?'<div class="empty-state">見つかりませんでした。</div>':''}</div>`;
+};
+
+/* ---------- 連携 ---------- */
+async function authHdr(){ const {data}=await sb.auth.getSession(); return {Authorization:'Bearer '+((data.session||{}).access_token||'')}; }
+async function linkStatus(){ try{ const r=await fetch('/api/sync',{headers:await authHdr()}); const j=await r.json(); if(!r.ok) throw new Error(j.error); LINK.st={...(LINK.st||{}),...j}; LINK.ok=true; }catch(e){ LINK.ok=false; } }
+async function linkPost(path){ const r=await fetch(path,{method:'POST',headers:await authHdr()}); const j=await r.json(); if(!r.ok) throw new Error(j.error||r.status); return j; }
+async function runMf(){ LINK.busy='mf'; render(); try{ const r=await linkPost('/api/sync?kind=mf'); LINK.last=`仕訳 ${r.journals.toLocaleString()} 件を取り込み、${r.months}か月分の損益を更新しました。`; }catch(e){ LINK.last='失敗しました：'+esc(e.message); } LINK.busy=''; await loadItems(); render(); }
+async function runIv(){ LINK.busy='invoice'; render(); try{ const r=await linkPost('/api/sync?kind=invoice');
+  LINK.last=`請求書 ${r.count} 件を帳簿と照合しました。`+(r.unbooked.length?`帳簿に入金がない請求書は ${r.unbooked.length} 件です。<table style="margin-top:8px"><tbody>${r.unbooked.map(b=>`<tr><td class="small num">${esc(b.date)}</td><td class="small">${esc(b.number)}</td><td>${esc(b.partner)}</td><td class="r num">${yen(b.total)}</td><td class="small">期日 ${esc(b.due)}</td></tr>`).join('')}</tbody></table>`:'すべて入金済みです。'); }catch(e){ LINK.last='失敗しました：'+esc(e.message); } LINK.busy=''; await loadItems(); render(); }
+async function runZo(){ LINK.busy='zoho'; render(); try{ const r=await linkPost('/api/sync?kind=zoho'); await loadItems(); LINK.last=r.new.length?`新しい請求書 ${r.new.length} 件を「支払関連の画像・PDF」に保存しました。`:'新しい請求書メールはありませんでした。'; }catch(e){ LINK.last='失敗しました：'+esc(e.message); } LINK.busy=''; render(); }
+
+const nextId = (p,list) => p+String(Math.max(0,...list.map(x=>parseInt(String(x.id).slice(1),10)||0))+1).padStart(3,'0');
+/* ---------- ダイアログ ---------- */
+function openIssue(item){
+  const dlg=document.getElementById('dlg'), fm=document.getElementById('dlgForm');
+  fm.innerHTML=`<h3>課題を追加</h3><label>データ</label><select name="item">${ITEMS.map(i=>`<option value="${i.key}" ${i.key===item?'selected':''}>${esc(i.name)}</option>`).join('')}</select>
+  <label>課題</label><input type="text" name="title" required><label>内容</label><textarea name="detail"></textarea>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn ghost" value="cancel">やめる</button><button class="btn primary" value="ok">追加する</button></div>`;
+  dlg.showModal();
+  dlg.onclose=async()=>{ if(dlg.returnValue!=='ok') return; const x=Object.fromEntries(new FormData(fm)); if(!x.title) return;
+    D.issues.push({id:nextId('I',D.issues),item:x.item,title:x.title,detail:x.detail,status:'未解決',createdAt:today()});
+    await save({at:new Date().toISOString(),type:'課題追加',title:x.title}); toast('課題を追加しました'); render(); };
+}
+function openAdd(){
+  const dlg=document.getElementById('dlg'), fm=document.getElementById('dlgForm');
+  fm.innerHTML=`<h3>記録を追加</h3><label>データ</label><select name="item">${ITEMS.map(i=>`<option value="${i.key}">${esc(i.name)}</option>`).join('')}</select>
+  <label>対象月</label><select name="ym">${D.months.map(m=>`<option value="${m.ym}" ${m.ym===curYm?'selected':''}>${m.ym.replace('-','年')}月</option>`).join('')}</select>
+  <label>処理</label><input type="text" name="title" required><label>内容・理由</label><textarea name="detail"></textarea><label>取引No</label><input type="text" name="journals">
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn ghost" value="cancel">やめる</button><button class="btn primary" value="ok">追加する</button></div>`;
+  dlg.showModal();
+  dlg.onclose=async()=>{ if(dlg.returnValue!=='ok') return; const x=Object.fromEntries(new FormData(fm)); if(!x.title) return;
+    D.entries.push({id:nextId('E',D.entries),date:today(),ym:x.ym,item:x.item,part:itemName(x.item),title:x.title,detail:x.detail,journals:x.journals,status:'決裁済',decidedBy:(ME&&ME.name)||CFG.boss(),decidedAt:today()});
+    await save({at:new Date().toISOString(),type:'記録追加',title:x.title}); toast('記録を追加しました'); render(); };
+}
+
+/* ---------- 描画とイベント ---------- */
+function bind(){
+  if(view==='members') bindMembers();
+  if(view==='export') bindExport();
+  if(view==='reading') bindReading();
+  if(view==='match') bindMatch();
+  if(view==='roumu'||view==='zeimu') bindRoumu();
+  if(view==='online') bindOnline();
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  document.querySelectorAll('.m[data-ym]').forEach(b=>b.onclick=()=>{ curYm=b.dataset.ym; render(); });
+  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>decide(b.dataset.ok,true));
+  document.querySelectorAll('[data-ng]').forEach(b=>b.onclick=()=>decide(b.dataset.ng,false));
+  document.querySelectorAll('tr.clickable').forEach(tr=>tr.onclick=()=>{ const d=document.querySelector(`tr[data-for="${tr.dataset.id}"]`); if(d) d.hidden=!d.hidden; });
+  document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{ upSub[curItem]=b.dataset.sub; render(); });
+  document.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{ const p=b.dataset.done; const {error}=await sb.from('files').update({status:'処理済',processed_at:new Date().toISOString()}).eq('path',p); if(error){ toast('保存できませんでした：'+error.message); return; } ITEMS.forEach(i=>i.files.forEach(f=>{ if(f.path===p) f.status='処理済'; })); await save({at:new Date().toISOString(),type:'資料を処理済',path:p}); render(); toast('処理済にしました'); });
+  document.querySelectorAll('[data-file]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const w=window.open('about:blank','_blank'); openFile(a.dataset.file,w); });
+  const bmig=document.getElementById('btnMig'); if(bmig) bmig.onclick=()=>document.getElementById('dirPicker').click();
+  document.querySelectorAll('[data-addissue]').forEach(b=>b.onclick=()=>openIssue(b.dataset.addissue||curItem||ITEMS[0].key));
+  document.querySelectorAll('[data-resolve]').forEach(b=>b.onclick=async()=>{ const x=D.issues.find(i=>i.id===b.dataset.resolve); x.status='解決済'; x.resolvedAt=today(); x.resolution=(document.querySelector(`[data-resnote="${x.id}"]`)||{}).value||''; await save({at:new Date().toISOString(),type:'課題解決',id:x.id}); render(); toast('解決済にしました'); });
+  document.querySelectorAll('[data-subsel]').forEach(sel=>sel.onchange=()=>{ upSub[sel.dataset.subsel]=sel.value; });
+  document.querySelectorAll('[data-drop]').forEach(drop=>{ const key=drop.dataset.drop, pk=document.getElementById('picker');
+    drop.onclick=()=>{ pk.dataset.key=key; pk.click(); }; drop.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pk.dataset.key=key; pk.click(); } };
+    ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop',e=>{ const fs=[...e.dataTransfer.files]; if(fs.length) upload(key,fs); }); });
+  const pk=document.getElementById('picker'); pk.onchange=()=>{ if(pk.files.length && pk.dataset.key){ pk.dataset.key==='*' ? addStage([...pk.files]) : upload(pk.dataset.key,[...pk.files]); } pk.value=''; };
+  const bd=document.getElementById('bigDrop'); if(bd){ bd.onclick=()=>{ pk.dataset.key='*'; pk.click(); }; bd.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pk.dataset.key='*'; pk.click(); } };
+    ['dragenter','dragover'].forEach(ev=>bd.addEventListener(ev,e=>{ e.preventDefault(); bd.classList.add('over'); }));
+    ['dragleave','drop'].forEach(ev=>bd.addEventListener(ev,e=>{ e.preventDefault(); bd.classList.remove('over'); }));
+    bd.addEventListener('drop',e=>{ const fs=[...e.dataTransfer.files]; if(fs.length) addStage(fs); }); }
+  document.querySelectorAll('[data-st-item]').forEach(sel=>sel.onchange=()=>{ const x=STAGE[sel.dataset.stItem]; x.item=sel.value; const it=ITEMS.find(i=>i.key===x.item); x.sub=it?it.subs.filter(s=>!s.startsWith('Zoho'))[0]:''; render(); });
+  document.querySelectorAll('[data-st-sub]').forEach(sel=>sel.onchange=()=>{ STAGE[sel.dataset.stSub].sub=sel.value; });
+  document.querySelectorAll('[data-st-del]').forEach(b=>b.onclick=()=>{ STAGE.splice(+b.dataset.stDel,1); render(); });
+  const sc=document.getElementById('stCancel'); if(sc) sc.onclick=()=>{ STAGE=[]; render(); };
+  const sg=document.getElementById('stGo'); if(sg) sg.onclick=uploadStage;
+  [['mobCam','mobCamIn'],['mobLib','mobLibIn']].forEach(([b,i])=>{ const bt=document.getElementById(b), inp=document.getElementById(i); if(bt&&inp){ bt.onclick=()=>inp.click(); inp.onchange=()=>{ const fs=[...inp.files]; inp.value=''; mobUpload(fs); }; } });
+  const cf=document.getElementById('chatForm'); if(cf){ const log=document.getElementById('chatLog'); log.scrollTop=log.scrollHeight;
+    cf.onsubmit=async e=>{ e.preventDefault(); const t=document.getElementById('chatText').value.trim(); if(!t) return;
+      D.chats.push({item:curItem,from:(ME&&(ME.name||ME.email))||'',text:t,at:new Date().toISOString()}); await save({at:new Date().toISOString(),type:'チャット',item:curItem}); render(); }; }
+  const fi=document.getElementById('fItem'); if(fi){ fi.onchange=e=>{V.history.f.item=e.target.value;render();}; document.getElementById('fYm').onchange=e=>{V.history.f.ym=e.target.value;render();}; document.getElementById('btnAdd').onclick=openAdd; }
+  const bm=document.getElementById('btnMf'); if(bm) bm.onclick=runMf; const bi=document.getElementById('btnIv'); if(bi) bi.onclick=runIv; const bz=document.getElementById('btnZo'); if(bz) bz.onclick=runZo; 
+}
+function render(){
+  document.getElementById('sub').textContent = D.company+'　最終更新 '+D.updatedAt;
+  document.getElementById('svcChips').innerHTML = SVCS().map(k=>`<span class="conn ${svcOn(k)?'on':''}" title="最終取り込み：${ago((svcSync(k)||{}).at)}"><i style="${svcOn(k)?'':'background:var(--shu)'}"></i><span>${SVC[k]} ${svcOn(k)?'連携中':'未接続'}</span></span>`).join('');
+  const c=document.getElementById('conn'); c.classList.toggle('on',LINK.ok); c.querySelector('span').textContent = ME?`${ME.email}${ME.role==='owner'?'':ME.role==='approver'?'（承認）':ME.role==='staff'?'（資料を上げるだけ）':'（閲覧のみ）'}・クラウドに保存中`:'';
+  if(!ITEMS.length) return;
+  const sw=document.getElementById('notesw'); sw.hidden=!D.roumu; document.getElementById('h1sub').textContent=isRM()?'（労務ノート）':'（経理ノート）';
+  document.getElementById('swKeiri').setAttribute('aria-pressed',String(!isRM())); document.getElementById('swRoumu').setAttribute('aria-pressed',String(isRM()));
+  document.querySelector('header .search').style.visibility=isRM()?'hidden':''; document.getElementById('btnExport').hidden=isRM();
+  if(needSetup()){ document.getElementById('nav').innerHTML=''; document.getElementById('main').innerHTML=V.setup(); bindSetup(); return; }
+  renderNav(); document.getElementById('main').innerHTML = (Q.trim()?'':backBar()) + (Q.trim()? V.search : V[view])(); const bb=document.getElementById('btnBack'); if(bb) bb.onclick=()=>{ if(history.state&&history.state.v) history.back(); else go('home'); }; bind();
+}
+document.getElementById('swKeiri').onclick=()=>{ if(isRM()) go('home'); };
+document.getElementById('swRoumu').onclick=()=>{ if(!isRM()) go('roumu'); };
+document.getElementById('q').addEventListener('input',e=>{ Q=e.target.value; clearTimeout(render.t); render.t=setTimeout(render,200); });
+document.getElementById('btnExport').onclick = async ()=>{
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const csv='\ufeff'+[['決裁日','対象月','データ','処理','内容・理由','取引No','決裁者'].map(q).join(',')].concat(D.entries.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.ym,itemName(itemOf(e)),e.title,e.detail,e.journals,e.decidedBy].map(q).join(','))).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='処理履歴_'+today().replace(/-/g,'')+'.csv'; a.click(); toast('書き出しました');
+};
+/* ---------- PCの決算資料フォルダからの移行（最初の1回だけ） ---------- */
+const MIG = {busy:false, done:0, total:0, ng:[], skipped:[], msg:''};
+function migBox(){
+  if(!ME || ME.role!=='owner' || D.migrated || !IS_GZ()) return '';   // PC 版からの移行だけ
+  const pct=MIG.total?Math.round(MIG.done/MIG.total*100):0;
+  return `<div class="mig" id="migBox"><h3 style="margin:0 0 4px">PCの資料をクラウドに移す（最初の1回だけ）</h3>
+    <p class="small" style="margin:0">「決算資料」フォルダを選ぶと、資料と経理ノートの記録をまとめてクラウドに移します。途中で止まっても、もう一度選べば続きから再開します。</p>
+    ${MIG.busy||MIG.total?`<div class="bar2"><b style="width:${pct}%"></b></div><div class="small" id="migMsg">${esc(MIG.msg)}</div>`:''}
+    ${MIG.ng.length?`<p class="small" style="color:var(--shu)">移せなかった資料 ${MIG.ng.length}件：${esc(MIG.ng.slice(0,5).join('、'))}${MIG.ng.length>5?' ほか':''}</p>`:''}
+    <div style="margin-top:8px"><button class="btn primary" id="btnMig" ${MIG.busy?'disabled':''}>${MIG.busy?'移しています…':'フォルダを選ぶ'}</button></div></div>`;
+}
+function migSet(msg){ MIG.msg=msg; const m=document.getElementById('migMsg'); const b=document.querySelector('#migBox .bar2 b');
+  if(m) m.textContent=msg; if(b) b.style.width=(MIG.total?Math.round(MIG.done/MIG.total*100):0)+'%'; }
+function placeOf(rel){
+  let best=null;
+  for(const it of GZ_ITEM_DEF){
+    for(const [label,folder] of it.subs){ if(rel.startsWith(folder+'/') && (!best||folder.length>best.len)) best={item:it.key,sub:label,len:folder.length}; }
+    for(const [fn,label] of (it.files||[])){ if(rel===fn) return {item:it.key,sub:label}; }
+  }
+  return best;
+}
+const readJson = f => f ? f.text().then(t=>JSON.parse(t)) : Promise.resolve(null);
+async function migrate(list){
+  if(MIG.busy) return; MIG.busy=true; MIG.ng=[]; MIG.skipped=[]; render();
+  try{
+    const byRel=new Map(list.map(f=>[f.webkitRelativePath.split('/').slice(1).join('/'), f]));
+    const ledger=await readJson(byRel.get('経理ノート/ledger.json'));
+    const syncJ=await readJson(byRel.get('経理ノート/連携データ/sync.json'));
+    const zIdx=await readJson(byRel.get('経理ノート/連携データ/Zoho/index.json'));
+    if(!ledger){ throw new Error('選んだフォルダに「経理ノート/ledger.json」がありません。「決算資料」フォルダを選んでください'); }
+    const fstat=ledger.fileStatus||{};
+    const have=new Set((await selAll('files','orig_path')).map(r=>r.orig_path).filter(Boolean));
+    const todo=[];
+    for(const [rel,f] of byRel){
+      const nm=rel.split('/').pop();
+      if(nm.startsWith('.')||nm.startsWith('~$')||/^(desktop\.ini|thumbs\.db)$/i.test(nm)) continue;
+      const pl=placeOf(rel); if(!pl || have.has(rel)) continue;
+      if(!UPLOAD_EXT.includes(extOf(nm))){ MIG.skipped.push(rel); continue; }
+      todo.push({rel,f,pl});
+    }
+    MIG.total=todo.length; MIG.done=0; migSet(`資料 ${todo.length}件を移しています…`);
+    let i=0;
+    const worker=async()=>{ while(i<todo.length){ const x=todo[i++];
+      const st=(fstat[x.rel]&&fstat[x.rel].status) || (x.f.lastModified<CUTOFF?'処理済':'未処理');
+      for(let a=0;a<3;a++){ try{ await putFile(x.pl.item,x.pl.sub,x.f,{mtime:x.f.lastModified,status:st,orig:x.rel}); break; }
+        catch(e){ if(a===2) MIG.ng.push(x.f.name+'（'+e.message+'）'); else await new Promise(r=>setTimeout(r,1500)); } }
+      MIG.done++; migSet(`資料を移しています… ${MIG.done} / ${MIG.total}件`); } };
+    await Promise.all([worker(),worker(),worker(),worker()]);
+    // 記録（ledger.json）を取り込む：表ごとに、まだ空のときだけ（途中で止まっても続きから）
+    migSet('処理の記録を取り込んでいます…');
+    const pathOf=new Map((await selAll('files','path,orig_path')).filter(r=>r.orig_path).map(r=>[r.orig_path,r.path]));
+    const midOf=new Map(); const skip=[];
+    Object.entries(zIdx||{}).forEach(([mid,v])=>{ if(v.files&&v.files.length) midOf.set(v.files[0].replace(/\\/g,'/'),mid); else skip.push(mid); });
+    const conv=p=>pathOf.get('経理ノート/'+String(p).replace(/\\/g,'/'))||null;
+    const inv=(ledger.invoices||[]).map(v=>{ const fs=(v.files||[]).map(p=>String(p).replace(/\\/g,'/'));
+      const o={...v, files:fs.length?fs.map(conv).filter(Boolean):undefined}; const mid=fs.length?midOf.get(fs[0]):null; if(mid) o.extId=mid; return o; });
+    const data={months:ledger.months, entries:ledger.entries, proposals:ledger.proposals, issues:ledger.issues, rules:ledger.rules, recon:ledger.recon, advice:ledger.advice, invoices:inv, chats:ledger.chats||[]};
+    for(const [t,rows] of Object.entries(data)){
+      const c=await sb.from(t).select('*',{count:'exact',head:true}); if(c.error) throw new Error(t+'：'+c.error.message); if(c.count) continue;
+      const rr=(rows||[]).map(o=>toRow(t,o));
+      for(let k=0;k<rr.length;k+=200){ const {error}=await sb.from(t).insert(rr.slice(k,k+200)); if(error) throw new Error(t+'：'+error.message); }
+    }
+    const haveSet=new Set((await selAll('settings','key')).map(r=>r.key));
+    const st=[['company',ledger.company],['term',ledger.term],['yearNote',ledger.yearNote],['updatedAt',ledger.updatedAt],['zoho_skip',skip]].filter(x=>x[1]!=null&&!haveSet.has(x[0]));
+    if(st.length){ const {error}=await sb.from('settings').insert(st.map(([key,value])=>({key,value}))); if(error) throw new Error('settings：'+error.message); }
+    if(syncJ){ const haveSync=new Set((await selAll('sync_status','kind')).map(r=>r.kind));   // 新しい取り込み記録は上書きしない
+      const rows=Object.entries(syncJ).filter(([k])=>['mf','invoice','zoho'].includes(k)&&!haveSync.has(k)).map(([kind,v])=>{ const {at,...info}=v; return {kind,at,info}; });
+      if(rows.length){ const {error}=await sb.from('sync_status').insert(rows); if(error) throw new Error('sync：'+error.message); } }
+    if(!MIG.ng.length){ await sb.from('settings').upsert({key:'migrated',value:true},{onConflict:'key'}); }
+    await sb.from('activity_log').insert({actor:ME.email,data:{type:'PCから移行',files:MIG.done,ng:MIG.ng.length}});
+    await loadAll();
+    if(MIG.skipped.length) await sb.from('activity_log').insert({actor:ME.email,data:{type:'移行対象外（種類）',files:MIG.skipped}});
+    MIG.msg=((MIG.skipped.length?`種類の対象外で移さなかった資料 ${MIG.skipped.length}件（${MIG.skipped.slice(0,3).map(x=>x.split('/').pop()).join('、')}）。`:'')+(MIG.ng.length?`${MIG.done}件を移しました。移せなかった資料があります（もう一度フォルダを選ぶと再挑戦します）。`:`移行が終わりました（${MIG.done}件）。`));
+    LINK.last=MIG.msg;
+  }catch(e){ MIG.msg='止まりました：'+(e.message||e); LINK.last=esc(MIG.msg); }
+  MIG.busy=false; render();
+}
+document.getElementById('dirPicker').onchange=e=>{ const fs=[...e.target.files]; e.target.value=''; if(fs.length) migrate(fs); };
+
+/* ---------- 中小企業向けツール（2026-12-28）：初回設定・過去の仕訳から覚える・社員の権限 ---------- */
+const ROLE_NAME = {owner:'全部できる（owner）', approver:'処理案を承認する', staff:'資料を上げるだけ', viewer:'見るだけ'};
+// 会社名も setup_done も無い（＝新しく入れた）ときだけ出す。途中で会社名を保存しても、終わるまで出し続ける
+const needSetup = () => { if(!ME||ME.role!=='owner'||D.setup_done) return false; if(!D.company) SU.on=true; return !!SU.on; };
+const SU = {step:1, soft:'', learn:null, msg:'', gemini:null, mf:null, ai:''};
+// 経理ノートの中のAI（はじめの設定で選ぶ）。おすすめは Gemini。鍵は API の鍵（月額のチャットのプランとは別）
+const AI_OPT = {gemini:{name:'Gemini（おすすめ）', token:'gemini', key:'Google AI Studio の APIキー'}, claude:{name:'Claude', token:'anthropic', key:'Anthropic の APIキー（sk-ant- で始まる）'}, openai:{name:'ChatGPT（OpenAI）', token:'openai', key:'OpenAI の APIキー（sk- で始まる）'}};
+async function tokenSet(name){ try{ const r=await fetch('/api/token?name='+encodeURIComponent(name)); const j=await r.json(); return !!j.set; }catch(e){ return false; } }
+async function tokenPut(name,value){ const r=await fetch('/api/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,value})}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||'鍵を保存できませんでした'); }
+async function setSettings(obj){ const rows=Object.entries(obj).map(([key,value])=>({key,value})); const {error}=await sb.from('settings').upsert(rows,{onConflict:'key'}); if(error) throw new Error(error.message); Object.assign(D,obj); }
+
+// CSV を読む（引用符・改行入りの欄に対応）。文字コードは UTF-8 で読めなければ Shift_JIS
+function csvRows(txt){ const out=[]; let row=[], f='', q=false;
+  for(let i=0;i<txt.length;i++){ const c=txt[i];
+    if(q){ if(c==='"'){ if(txt[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; continue; }
+    if(c==='"') q=true; else if(c===','){ row.push(f); f=''; } else if(c==='\n'||c==='\r'){ if(c==='\r'&&txt[i+1]==='\n') i++; row.push(f); out.push(row); row=[]; f=''; } else f+=c; }
+  if(f!==''||row.length){ row.push(f); out.push(row); } return out.filter(r=>r.some(x=>x.trim()!=='')); }
+async function readText(file){ const buf=await file.arrayBuffer(); let t=new TextDecoder('utf-8').decode(buf); if(t.includes('\uFFFD')) t=new TextDecoder('shift_jis').decode(buf); return t.replace(/^\uFEFF/,''); }
+const num = v => { const n=Number(String(v??'').replace(/[,\s円]/g,'')); return isFinite(n)?n:0; };
+const ymd = v => { const m=String(v||'').trim().match(/^(\d{4})[\/\-.]?(\d{1,2})[\/\-.]?(\d{1,2})/); return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''; };
+// 過去の仕訳の CSV を同じ形の行にする。見出しのある CSV（マネーフォワード・freee など）は列の名前で、見出しのない弥生の取り込み形式（25列）は列の位置で読む
+function journalLinesFromCsv(rows){
+  const hi=rows.findIndex(r=>r.some(x=>/借方勘定科目/.test(x))&&r.some(x=>/貸方勘定科目/.test(x)));
+  if(hi>=0){ const h=rows[hi].map(x=>x.trim()), ix=re=>h.findIndex(x=>re.test(x));
+    const c={date:ix(/^(取引日|日付|取引日付)$/), da:ix(/^借方勘定科目$/), ds:ix(/^借方補助科目$/), dp:ix(/^借方取引先$/), dv:ix(/^借方金額/), ca:ix(/^貸方勘定科目$/), cs:ix(/^貸方補助科目$/), cp:ix(/^貸方取引先$/), cv:ix(/^貸方金額/), memo:ix(/^摘要$/)};
+    if(c.date<0||c.da<0||c.ca<0) throw new Error('日付と勘定科目の列が見つかりません');
+    const g=(r,k)=>c[k]>=0?String(r[c[k]]||'').trim():'';
+    return rows.slice(hi+1).map(r=>({date:ymd(g(r,'date')), da:g(r,'da'), ds:g(r,'ds'), ca:g(r,'ca'), cs:g(r,'cs'), amt:num(g(r,'dv'))||num(g(r,'cv')), memo:g(r,'memo'), partner:g(r,'dp')||g(r,'cp')})).filter(x=>x.date&&(x.da||x.ca)); }
+  if(rows.length && rows.every(r=>r.length>=20 && /^\d{4}$/.test(String(r[0]).trim()))){   // 弥生の取り込み形式（識別フラグ・伝票No.・決算・取引日付・借方勘定科目…）
+    return rows.map(r=>({date:ymd(r[3]), da:String(r[4]).trim(), ds:String(r[5]).trim(), ca:String(r[10]).trim(), cs:String(r[11]).trim(), amt:num(r[8])||num(r[14]), memo:String(r[16]||'').trim(), partner:''})).filter(x=>x.date&&(x.da||x.ca)); }
+  throw new Error('この CSV の形は読めません（仕訳帳の CSV を上げてください）');
+}
+function journalLinesFromMf(js){ const out=[];
+  for(const j of js){ for(const b of ((j.data||{}).branches||[])){ const d=b.debitor||{}, c=b.creditor||{};
+    out.push({date:j.date||'', da:d.account_name||'', ds:d.sub_account_name||'', ca:c.account_name||'', cs:c.sub_account_name||'', amt:d.value||c.value||0, memo:b.remark||j.remarks||'', partner:d.trade_partner_name||c.trade_partner_name||''}); } }
+  return out; }
+// 過去の仕訳から覚える：口座・カード・借入先、使っている勘定科目、取引先ごとの仕訳の癖（決めごとの下書き）
+function learnFrom(lines){
+  const cnt=m=>[...m.entries()].sort((a,b)=>b[1]-a[1]), add=(m,k)=>{ if(k) m.set(k,(m.get(k)||0)+1); };
+  const acc=new Map(), bank=new Map(), card=new Map(), loan=new Map(), pat=new Map();
+  for(const x of lines){ add(acc,x.da); add(acc,x.ca);
+    for(const [a,s] of [[x.da,x.ds],[x.ca,x.cs]]){ if(!s) continue;
+      if(/^(普通預金|当座預金|定期預金)$/.test(a)) add(bank,s);
+      else if(/^(長期借入金|短期借入金)$/.test(a)) add(loan,s);
+      else if(/^未払金$/.test(a) && /カード|VISA|AMEX|アメックス|JCB|Master|ダイナース|card/i.test(s)) add(card,s); }
+    const key=(x.partner||String(x.memo).replace(/[0-9０-９\/\-年月日:：.,、。()（）]+/g,' ').trim().split(/\s+/)[0]||'').slice(0,20);
+    if(key.length>=2 && x.da && x.ca){ const m=pat.get(key)||new Map(); add(m, x.da+'／'+x.ca); pat.set(key,m); } }
+  const rules=[]; for(const [k,m] of pat){ const all=[...m.values()].reduce((a,b)=>a+b,0), [top,n]=cnt(m)[0]; if(n>=2 && n/all>=0.6) rules.push({k,top,n}); }
+  rules.sort((a,b)=>b.n-a.n);
+  const dates=lines.map(x=>x.date).filter(Boolean).sort();
+  return {n:lines.length, from:dates[0]||'', to:dates[dates.length-1]||'', accounts:cnt(acc).map(x=>x[0]).slice(0,200),
+    banks:cnt(bank).map(x=>x[0]).slice(0,30), cards:cnt(card).map(x=>x[0]).slice(0,30), loans:cnt(loan).map(x=>x[0]).slice(0,30),
+    rules:rules.slice(0,80).map(r=>`「${r.k}」は 借方／貸方＝${r.top}（過去${r.n}件）`)};
+}
+V.setup = () => {
+  const fyOpt=[...Array(12)].map((_,i)=>`<option value="${i+1}" ${+D.fy_end_month===i+1?'selected':''}>${i+1}月</option>`).join('');
+  const L=SU.learn, soft=SU.soft||D.soft||'';
+  const step1=`<h3 class="pt">1. 会社のこと（ここだけ入れてください）</h3><div class="pbody setup-f">
+    <label>会社名<input type="text" id="suCo" maxlength="80" value="${esc(D.company||'')}" placeholder="例：株式会社〇〇" autocomplete="organization"></label>
+    <label>決算月<select id="suFy"><option value="">選んでください</option>${fyOpt}</select></label>
+    <div>経理ノートで使うAI</div><div class="row">${Object.entries(AI_OPT).map(([k,v])=>`<label class="inl"><input type="radio" name="suAi" value="${k}" ${(SU.ai||'gemini')===k?'checked':''}> ${v.name}</label>`).join('')}</div>
+    <label><span id="suKeyL">${esc(AI_OPT[SU.ai||'gemini'].key)}</span>${SU.gemini?'<span class="small">（登録済み。変えるときだけ貼ってください）</span>':''}<input type="password" id="suGem" autocomplete="off" spellcheck="false" placeholder="${SU.gemini?'登録済み':'ここに貼ってください'}"></label>
+    <p class="small">チャットの月額プランではなく、API の鍵が必要です。鍵はこの会社の Cloudflare の中にだけ保存し、画面には二度と出しません。</p>
+    <div>使っている会計ソフト</div><div class="row">${Object.entries(SOFT_NAME).map(([k,v])=>`<label class="inl"><input type="radio" name="suSoft" value="${k}" ${soft===k?'checked':''}> ${v}</label>`).join('')}</div>
+    <button class="btn primary go" id="suNext1">次へ（過去の仕訳を読み込む）</button></div>`;
+  const step2=`<h3 class="pt">2. 過去の仕訳を読み込む（AIが勘定科目・口座・仕訳の癖を覚えます）</h3><div class="pbody setup-f">
+    ${soft==='mf'?`<p>マネーフォワード クラウド会計から、過去3期分の仕訳を読み込みます。${SU.mf?'':'先に、マネーフォワードの「アプリポータル」で発行した APIキーと事業者コードを貼ってください。'}</p>
+      ${SU.mf?'':`<label>マネーフォワードの APIキー<input type="password" id="suMfKey" autocomplete="off" spellcheck="false"></label><label>事業者コード<input type="text" id="suMfOff" autocomplete="off" spellcheck="false"></label>`}
+      <button class="btn primary go" id="suMf">マネーフォワードから読み込む</button><p class="small">または、仕訳帳の CSV を書き出して、下から上げても読み込めます。</p>`:
+      `<p>${esc(SOFT_NAME[soft]||'会計ソフト')}から仕訳帳を CSV で書き出して、ここに上げてください${soft==='yayoi'?'（弥生の「仕訳日記帳」を、弥生の取り込み形式で書き出したもの）':''}。2〜3期分あるとよく覚えます。</p>`}
+    <label class="btn" style="display:inline-block">仕訳帳の CSV を選ぶ<input type="file" id="suCsv" accept=".csv,.txt" multiple hidden></label>
+    <div style="margin-top:12px"><button class="btn" id="suSkip">あとでやる（読み込まずに始める）</button></div></div>`;
+  const step3=L?`<h3 class="pt">3. AIが覚えた内容（直してから始められます）</h3><div class="pbody setup-f">
+    <p id="suSum">仕訳 ${L.n.toLocaleString()}行（${esc(L.from)}〜${esc(L.to)}）から覚えました。勘定科目 ${L.accounts.length}個・仕訳の癖 ${L.rules.length}件。</p>
+    <label>銀行口座（1行に1つ）<textarea id="suBank">${esc(L.banks.join('\n'))}</textarea></label>
+    <label>クレジットカード（1行に1つ）<textarea id="suCard">${esc(L.cards.join('\n'))}</textarea></label>
+    <label>借入先（1行に1つ）<textarea id="suLoan">${esc(L.loans.join('\n'))}</textarea></label>
+    <details><summary>仕訳の癖（決めごとの下書き ${L.rules.length}件）</summary><ul class="small">${L.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></details>
+    <label>処理案を承認する人の名前<input type="text" id="suBoss" maxlength="20" value="${esc(D.boss||ME.name||'')}" placeholder="例：山田"></label>
+    <button class="btn primary go" id="suDone">この内容で始める</button></div>`:'';
+  return `<h2>はじめの設定</h2><p class="lead">入れるのは会社名・決算月・AIの鍵・会計ソフトだけです。勘定科目や口座、仕訳の癖は、過去の仕訳からAIが覚えます。</p>
+    ${SU.step===1?step1:''}${SU.step===2?step2:''}${SU.step===3?step3:''}
+    <p id="suMsg" role="alert" style="color:var(--shu)">${esc(SU.msg)}</p>`;
+};
+async function mfReady(){ try{ const r=await fetch('/api/sync'); const j=await r.json(); return !!j.mf; }catch(e){ return false; } }
+function bindSetup(){
+  const $=id=>document.getElementById(id), fail=m=>{ SU.msg=m; render(); };
+  document.querySelectorAll('input[name=suAi]').forEach(r=>r.onchange=async()=>{ SU.ai=r.value; SU.gemini=await tokenSet(AI_OPT[SU.ai].token); const keep={co:$('suCo').value, fy:$('suFy').value, soft:(document.querySelector('input[name=suSoft]:checked')||{}).value}; render(); $('suCo').value=keep.co; $('suFy').value=keep.fy; if(keep.soft) document.querySelector(`input[name=suSoft][value=${keep.soft}]`).checked=true; });
+  const n1=$('suNext1'); if(n1) n1.onclick=async()=>{ const co=$('suCo').value.trim(), fy=+$('suFy').value, gem=$('suGem').value.trim(), soft=(document.querySelector('input[name=suSoft]:checked')||{}).value||'', ai=SU.ai||'gemini';
+    if(!co) return fail('会社名を入れてください'); if(!fy) return fail('決算月を選んでください'); if(!gem&&!SU.gemini) return fail('AIの鍵を貼ってください'); if(!soft) return fail('会計ソフトを選んでください');
+    n1.disabled=true; try{ if(gem){ await tokenPut(AI_OPT[ai].token,gem); SU.gemini=true; } await setSettings({company:co, fy_end_month:fy, soft, ai_provider:ai}); SU.soft=soft; SU.mf=soft==='mf'?await mfReady():false; SU.step=2; SU.msg=''; render(); }catch(e){ fail(e.message); } };
+  const mf=$('suMf'); if(mf) mf.onclick=async()=>{
+    try{ if(!SU.mf){ const k=$('suMfKey').value.trim(), o=$('suMfOff').value.trim(); if(!k||!o) return fail('APIキーと事業者コードを貼ってください'); await tokenPut('mf_api_key',k); await tokenPut('mf_office_code',o); SU.mf=true; }
+      mf.disabled=true; mf.textContent='読み込んでいます…（数分かかることがあります）';
+      const r=await fetch('/api/sync?kind=mf&past=1',{method:'POST'}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||'読み込めませんでした');
+      const js=await selAll('mf_journals','date,remarks,data','date'); SU.learn=learnFrom(journalLinesFromMf(js)); SU.step=3; SU.msg=''; render(); }catch(e){ fail(e.message); } };
+  const cv=$('suCsv'); if(cv) cv.onchange=async e=>{ const fs=[...e.target.files]; e.target.value=''; if(!fs.length) return;
+    try{ let lines=[]; for(const f of fs){ if(f.size>30*1024*1024) throw new Error(f.name+' は大きすぎます（30MBまで）'); lines=lines.concat(journalLinesFromCsv(csvRows(await readText(f)))); }
+      if(!lines.length) throw new Error('仕訳が1行も見つかりませんでした'); SU.learn=learnFrom(lines); SU.step=3; SU.msg=''; render(); }catch(err){ fail(err.message); } };
+  const sk=$('suSkip'); if(sk) sk.onclick=()=>{ SU.learn={n:0,from:'',to:'',accounts:[],banks:[],cards:[],loans:[],rules:[]}; SU.step=3; SU.msg=''; render(); };
+  const dn=$('suDone'); if(dn) dn.onclick=async()=>{ const ls=id=>$(id).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,30).map(x=>x.slice(0,40)); const boss=$('suBoss').value.trim();
+    if(!boss) return fail('承認する人の名前を入れてください'); dn.disabled=true;
+    try{ if(SU.learn.rules.length){ const {error}=await sb.from('rules').insert(SU.learn.rules.map(t=>({part:'過去の仕訳から覚えた癖',text:t}))); if(error) throw new Error(error.message); }
+      await setSettings({banks:ls('suBank'), cards:ls('suCard'), loans:ls('suLoan'), boss, accounts:SU.learn.accounts, learned:{n:SU.learn.n,from:SU.learn.from,to:SU.learn.to,at:new Date().toISOString()}, setup_done:true});
+      await sb.from('activity_log').insert({actor:ME.email,data:{type:'はじめの設定',lines:SU.learn.n,rules:SU.learn.rules.length}});
+      SU.msg=''; await loadItems(); go('home'); }catch(e){ fail(e.message); } };
+}
+
+/* 社員と権限（owner だけ。消さずに無効にする） */
+const MB = {list:null, msg:''};
+async function loadMembers(){ const {data,error}=await sb.from('members').select('*').order('created_at'); MB.list=error?[]:data; MB.msg=error?error.message:''; }
+V.members = () => {
+  if(!ME||ME.role!=='owner') return '<div class="empty-state">社員の登録は owner だけができます。</div>';
+  if(!MB.list){ loadMembers().then(render); return '<p>読み込んでいます…</p>'; }
+  const opt=sel=>Object.entries(ROLE_NAME).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v}</option>`).join('');
+  return `<h2>社員と権限</h2><p class="lead">経理ノートを使う人と、できることを決めます。消さずに「無効」にできます。</p>
+  <p class="small">ここに登録したうえで、Cloudflare の Access（ログインの入口）でも、その人のメールアドレスを通す設定が必要です。</p>
+  <h3 class="pt">登録している人（${MB.list.length}人）</h3><table id="mbTable"><thead><tr><th>メールアドレス</th><th>名前</th><th>できること</th><th>状態</th><th></th></tr></thead><tbody>
+  ${MB.list.map(m=>`<tr><td>${esc(m.email)}</td><td>${esc(m.name||'')}</td><td><select data-mbrole="${esc(m.email)}" aria-label="${esc(m.email)}のできること" ${m.email===ME.email?'disabled':''}>${opt(m.role)}</select></td><td>${m.active?'使える':'<span class="badge todo">無効</span>'}</td>
+    <td class="r">${m.email===ME.email?'<span class="small">自分</span>':`<button class="btn" data-mbact="${esc(m.email)}" data-on="${m.active?0:1}">${m.active?'無効にする':'使えるようにする'}</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="small">まだだれも登録していません。</td></tr>'}</tbody></table>
+  <h3 class="pt">人を足す</h3><div class="pbody setup-f"><label>メールアドレス<input type="email" id="mbMail" maxlength="200" autocomplete="off"></label><label>名前<input type="text" id="mbName" maxlength="40"></label>
+    <label>できること<select id="mbRole">${opt('staff')}</select></label><button class="btn primary" id="mbAdd">登録する</button></div>
+  <p id="mbMsg" role="alert" style="color:var(--shu)">${esc(MB.msg)}</p>`;
+};
+async function mbSave(row){ const {error}=await sb.from('members').upsert([row],{onConflict:'email'}); if(error){ MB.msg=error.message; render(); return false; } await loadMembers(); render(); toast('保存しました'); return true; }
+function bindMembers(){
+  const a=document.getElementById('mbAdd'); if(a) a.onclick=()=>{ const email=document.getElementById('mbMail').value.trim().toLowerCase(), name=document.getElementById('mbName').value.trim(), role=document.getElementById('mbRole').value;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ MB.msg='メールアドレスの形が正しくありません'; render(); return; } mbSave({email,name,role,active:1}); };
+  document.querySelectorAll('[data-mbrole]').forEach(s=>s.onchange=()=>{ const m=MB.list.find(x=>x.email===s.dataset.mbrole); mbSave({email:m.email,name:m.name,role:s.value,active:m.active}); });
+  document.querySelectorAll('[data-mbact]').forEach(b=>b.onclick=()=>{ const m=MB.list.find(x=>x.email===b.dataset.mbact); mbSave({email:m.email,name:m.name,role:m.role,active:+b.dataset.on}); });
+}
+
+
+/* 会計ソフトに書き出す（決裁済みの記録 entries についた仕訳の行 journal_lines から、各社の取り込み用 CSV を作る）
+   形は各社の公式ヘルプで確かめたもの（2026-12-28）：
+   弥生会計 … 「仕訳データの項目と記述形式」 https://support.yayoi-kk.co.jp/subcontents.html?page_id=18545 （見出しなし25列）
+   マネーフォワード クラウド会計 … 「仕訳帳のインポート」 https://biz.moneyforward.com/support/account/guide/import-books/ib01.html （見出しあり27列）
+   freee会計 は列の並びを公式のひな形で確かめるまで作らない。文字コードはどちらのヘルプにも書かれていないので UTF-8（BOM つき）で出す */
+const EXP = {from:'', to:'', soft:'', lines:null, msg:''};
+const MF_HEAD = ['取引No','取引日','借方勘定科目','借方補助科目','借方部門','借方取引先','借方税区分','借方インボイス','借方金額(円)','借方税額','貸方勘定科目','貸方補助科目','貸方部門','貸方取引先','貸方税区分','貸方インボイス','貸方金額(円)','貸方税額','摘要','仕訳メモ','タグ','MF仕訳タイプ','決算整理仕訳','作成日時','作成者','最終更新日時','最終更新者'];
+const csvCell = v => { const s=String(v??''); return /[",\r\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
+const slash = d => String(d||'').replace(/-/g,'/');
+// 半角で数えて n 文字まで（全角は2つ分）。弥生の摘要は64・仕訳メモは180まで
+function cutHalf(s,n){ let w=0, out=''; for(const ch of String(s||'')){ const k=/[\x00-\x7f\uff61-\uff9f]/.test(ch)?1:2; if(w+k>n) break; w+=k; out+=ch; } return out; }
+function groupSlips(lines){ const m=new Map(); for(const x of lines){ const k=x.entry_id+'|'+x.slip; if(!m.has(k)) m.set(k,[]); m.get(k).push(x); } return [...m.values()].map(a=>a.sort((p,q)=>p.line-q.line)); }
+function yayoiCsv(lines){
+  const bad=lines.filter(x=>(x.debit_account&&!x.debit_tax)||(x.credit_account&&!x.credit_tax)); if(bad.length) throw new Error(`税区分が入っていない行が ${bad.length} 行あります（弥生会計は借方・貸方の税区分が必須です）`);
+  const out=[];
+  for(const g of groupSlips(lines)) g.forEach((x,i)=>{
+    const flag=g.length===1?'2000':i===0?'2110':i===g.length-1?'2101':'2100';
+    out.push([flag,'','',slash(x.date),x.debit_account||'',x.debit_sub||'','',x.debit_account?x.debit_tax:'対象外',x.debit_account?(x.debit_amount||0):0,x.debit_tax_amount??'',
+      x.credit_account||'',x.credit_sub||'','',x.credit_account?x.credit_tax:'対象外',x.credit_account?(x.credit_amount||0):0,x.credit_tax_amount??'',
+      cutHalf([x.partner,x.memo].filter(Boolean).join(' '),64),'','','0','',cutHalf('経理ノート '+x.entry_id,180),'0','0','no']   /* 17摘要・18番号・19期日・20タイプ・21生成元・22仕訳メモ・23付箋1・24付箋2・25調整 */.map(csvCell).join(',')); });
+  return out.join('\r\n')+'\r\n';
+}
+function mfCsv(lines){
+  const out=[MF_HEAD.join(',')]; let no=0;
+  for(const g of groupSlips(lines)){ no++; for(const x of g){
+    const r=Array(27).fill(''); r[0]=no; r[1]=slash(x.date); r[2]=x.debit_account||''; r[3]=x.debit_sub||''; r[6]=x.debit_tax||''; r[8]=x.debit_account?(x.debit_amount??''):''; r[9]=x.debit_tax_amount??'';
+    r[10]=x.credit_account||''; r[11]=x.credit_sub||''; r[14]=x.credit_tax||''; r[16]=x.credit_account?(x.credit_amount??''):''; r[17]=x.credit_tax_amount??'';
+    if(x.partner){ if(x.debit_account) r[5]=x.partner; else r[13]=x.partner; }
+    r[18]=x.memo||''; r[19]='経理ノート '+x.entry_id; out.push(r.map(csvCell).join(',')); } }
+  return out.join('\r\n')+'\r\n';
+}
+async function expLoad(){ EXP.msg=''; const done=new Set(D.entries.filter(e=>e.status==='決裁済').map(e=>String(e.id)));
+  let q=sb.from('journal_lines').select('*').order('date'); if(EXP.from) q=q.gte('date',EXP.from); if(EXP.to) q=q.lte('date',EXP.to);
+  const {data,error}=await q.range(0,4999); if(error){ EXP.msg=error.message; EXP.lines=[]; return; } EXP.lines=data.filter(x=>done.has(String(x.entry_id))); }
+V.export = () => {
+  if(!ME||!['owner','approver'].includes(ME.role)) return '<div class="empty-state">書き出しは owner と承認する人だけができます。</div>';
+  if(!EXP.soft) EXP.soft = ['yayoi','mf'].includes(CFG.soft()) ? CFG.soft() : 'yayoi';
+  if(!EXP.from){ EXP.from=CFG.fyStart(); EXP.to=today(); }
+  if(!EXP.lines){ expLoad().then(render); return '<p>読み込んでいます…</p>'; }
+  const slips=groupSlips(EXP.lines).length;
+  return `<h2>会計ソフトに書き出す</h2><p class="lead">決裁済みの仕訳を、会計ソフトの取り込み用の CSV にします。会計ソフトの仕訳の取り込み（インポート）から読み込んでください。</p>
+  <h3 class="pt">書き出す範囲</h3><div class="pbody setup-f"><div class="row">
+    <label>会計ソフト<select id="exSoft"><option value="yayoi" ${EXP.soft==='yayoi'?'selected':''}>弥生会計（弥生の取り込み形式）</option><option value="mf" ${EXP.soft==='mf'?'selected':''}>マネーフォワード クラウド会計</option></select></label>
+    <label>いつから<input type="date" id="exFrom" value="${esc(EXP.from)}"></label><label>いつまで<input type="date" id="exTo" value="${esc(EXP.to)}"></label></div>
+    <p id="exSum">決裁済みの仕訳 ${slips}件（${EXP.lines.length}行）</p>
+    <button class="btn primary" id="exGo" ${EXP.lines.length?'':'disabled'}>CSV を書き出す</button>
+    <p class="small">freee会計の形は、公式のひな形と照らし合わせてから足します。文字コードは UTF-8（BOM つき）です。</p></div>
+  <p id="exMsg" role="alert" style="color:var(--shu)">${esc(EXP.msg)}</p>`;
+};
+function bindExport(){
+  const re=()=>{ EXP.soft=document.getElementById('exSoft').value; EXP.from=document.getElementById('exFrom').value; EXP.to=document.getElementById('exTo').value; EXP.lines=null; render(); };
+  ['exSoft','exFrom','exTo'].forEach(id=>{ const el=document.getElementById(id); if(el) el.onchange=re; });
+  const b=document.getElementById('exGo'); if(b) b.onclick=async()=>{
+    try{ const txt=EXP.soft==='yayoi'?yayoiCsv(EXP.lines):mfCsv(EXP.lines);
+      const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\uFEFF'+txt],{type:'text/csv'})); a.download=`仕訳_${EXP.soft==='yayoi'?'弥生':'マネーフォワード'}_${EXP.from}_${EXP.to}.csv`; document.body.appendChild(a); a.click(); a.remove();
+      await sb.from('activity_log').insert({actor:ME.email,data:{type:'会計ソフトに書き出し',soft:EXP.soft,from:EXP.from,to:EXP.to,lines:EXP.lines.length}}); toast('書き出しました'); }
+    catch(e){ EXP.msg=e.message; render(); } };
+}
+
+/* ---------- ログイン ---------- */
+function showLogin(msg){
+  document.getElementById('nav').innerHTML=''; document.getElementById('svcChips').innerHTML='';
+  document.getElementById('main').innerHTML=`<div class="login"><h2>経理ノートにログイン</h2>
+    <p><b>${esc(CFG.company())}</b>の経理ノートです。</p>
+    <p class="small">登録したメールアドレスを入れると、ログイン用のリンクが届きます。届いたリンクを押すとログインできます（スマホ・パソコンどちらのブラウザで開いても大丈夫です）。</p>
+    <button class="btn primary" id="gLogin" style="width:100%;padding:14px;font-size:16px;margin:6px 0 16px">Googleでログインする</button>
+    <p class="small" style="margin:0 0 6px">Googleが使えないときは、メールでログイン用のリンクを受け取れます。</p>
+    <form id="lf"><input type="email" id="lmail" required placeholder="メールアドレス" autocomplete="email"><button class="btn" style="width:100%">ログイン用のリンクをメールで送る</button></form>
+    <p class="small" id="lmsg" style="color:var(--leaf)">${esc(msg||'')}</p>
+</div>`;
+  document.getElementById('gLogin').onclick=async()=>{ const {error}=await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin+'/', queryParams:{prompt:'select_account'}}}); if(error) document.getElementById('lmsg').textContent='Googleでのログインを始められませんでした：'+error.message; };
+  document.getElementById('lf').onsubmit=async e=>{ e.preventDefault(); const em=document.getElementById('lmail').value.trim();
+    const b=e.target.querySelector('button'); b.disabled=true;
+    const {error}=await sb.auth.signInWithOtp({email:em, options:{emailRedirectTo:location.origin+'/', shouldCreateUser:false}});
+    document.getElementById('lmsg').textContent = error ? (error.code==='otp_disabled' ? `${em} は${CFG.company()}の経理ノートに登録がありません。アドレスか、開いている経理ノートの会社を確かめてください。` : '送れませんでした：'+error.message) : `${em} にリンクを送りました。メールを開いてリンクを押してください。`;
+    b.disabled=false; };
+}
+async function start(){
+  const r=await fetch('/api/me',{credentials:'same-origin'}).catch(()=>null);
+  if(!r||r.status===401){ showLogin(); return; }
+  document.getElementById('btnOut').hidden=false;
+  const u=r.ok?await r.json():null;
+  if(!u){ const j=await r.json().catch(()=>({})); document.getElementById('main').innerHTML=`<div class="empty-state"><b>${esc(j.error||'まだ登録されていません。')}</b><br>登録が済むと、この画面で使えるようになります。</div>`; return; }
+  ME=u; if(ME.role==='staff') view='staffup';
+  await Promise.all([loadItems(), linkStatus()]);
+  if(needSetup()){ SU.ai=D.ai_provider||'gemini'; SU.gemini=await tokenSet(AI_OPT[SU.ai].token); }
+  render();
+  if(location.search||location.hash) history.replaceState(null,'','/');
+}
+document.getElementById('btnOut').onclick=async()=>{ await sb.auth.signOut({scope:'local'}); location.replace('/'); };
+start();
+
+</script>
+</body>
+</html>

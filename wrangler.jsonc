@@ -1,0 +1,14 @@
+// 経理ノート（中小企業向け・無料）。「Deploy to Cloudflare」のボタンから入れると、D1（データ）と R2（資料の置き場）は自動で作られます。
+{
+  "name": "keiri-note",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "keiri-note", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "DOCS", "bucket_name": "keiri-note-docs" }],
+  // 毎朝6時（日本時間）にマネーフォワードから取り込む（マネーフォワードをつないだときだけ動きます）
+  "triggers": { "crons": ["0 21 * * *"] },
+  "observability": { "enabled": true }
+}
