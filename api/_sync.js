@@ -80,6 +80,27 @@ export async function mfSync(start, end) {
   return { journals: journals.length, months: upd.length };
 }
 
+
+// はじめの設定：過去の仕訳を1期ずつ・1ページずつ読む（1回の処理を小さく保つ）。
+// その期がマネーフォワードに無い（会計期間が登録されていない）ときは skip を返し、画面は次の期へ進む
+export async function mfPastPage(start, end, page) {
+  let r;
+  try { r = await mfGet('/journals', { start_date: start, end_date: end, page, per_page: 200 }); }
+  catch (e) { if (/^4\d\d /.test(String(e.message)) && /accounting period|会計期間/i.test(String(e.message))) return { skip: true, page, total: 0, lines: [] }; throw e; }
+  const js = r.journals || [];
+  await sbUpsert('mf_journals', js.map(j => ({
+    id: String(j.id), number: j.number ?? null, date: j.transaction_date || j.date || null,
+    remarks: (j.branches || []).map(b => b.remark || '').join(' '), data: j,
+  })), 'id');
+  const lines = [];
+  for (const j of js) for (const b of (j.branches || [])) {
+    const d = b.debitor || {}, c = b.creditor || {};
+    lines.push({ date: j.transaction_date || j.date || '', da: d.account_name || '', ds: d.sub_account_name || '', ca: c.account_name || '', cs: c.sub_account_name || '',
+      amt: d.value || c.value || 0, memo: b.remark || j.remarks || '', partner: d.trade_partner_name || c.trade_partner_name || '' });
+  }
+  return { page, total: (r.metadata || {}).total_pages || 1, lines };
+}
+
 // ---------- クラウド請求書 ----------
 let mfiTok = null;
 async function mfiGet(path, params) {
