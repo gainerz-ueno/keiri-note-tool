@@ -756,7 +756,7 @@ let D = {company:'', updatedAt:'', months:[], entries:[], proposals:[], rules:[]
 let ITEMS = [];                      // [{key,name,desc,subs,files}]
 let ME = null;                       // {email, role}
 let view = 'home', curItem = null, curYm = '2026-09', upSub = {}, Q = '';
-const CUTOFF = Date.parse('2026-10-14T13:00:00+09:00');   // これより前の資料は処理済み扱い
+const CUTOFF = 0;   // 配布版：日付で「処理済み扱い」にしない（移した資料はすべて未処理から始める）
 const LINK = {ok:false, st:null, busy:'', last:''};
 const yen = v => v==null||v==='' ? '—' : (Number(v)<0 ? '▲' + Math.abs(Number(v)).toLocaleString('ja-JP') : Number(v).toLocaleString('ja-JP'));
 const man = v => v==null ? '—' : (v<0?'▲':'') + (Math.abs(v)/10000).toLocaleString('ja-JP',{maximumFractionDigits:0}) + '万';
@@ -950,7 +950,7 @@ const CONN = new Proxy({}, {get:(_,k)=> (GZ_CONN[k]||[]).filter(x=>SVCS().includ
 const svcOn = k => !!(LINK.st && LINK.st[k]);
 const svcSync = k => (LINK.st && LINK.st.sync && LINK.st.sync[k]) || null;
 const ago = iso => { if(!iso) return '未取り込み'; const d=new Date(iso); const days=Math.floor((Date.now()-d)/864e5); return (days<=0?'今日':days===1?'昨日':days+'日前')+' '+d.toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}); };
-function closedMonth(){ const lastOk = D.recon.filter(r=>/一致/.test(r.status)).map(r=>r.asOf).sort()[0]; return lastOk?lastOk.slice(0,7):null; }
+function closedMonth(){ const lastOk = D.recon.filter(r=>/^一致/.test(r.status)).map(r=>r.asOf).sort()[0]; return lastOk?lastOk.slice(0,7):null; }
 function report(key){
   const it=ITEMS.find(i=>i.key===key)||{files:[]}; const ng=[], wait=[], ok=[], info=[], tags=[];
   // 連携
@@ -960,7 +960,7 @@ function report(key){
     else { const days=Math.floor((Date.now()-new Date(s.at))/864e5); (days>7?wait:ok).push(`${SVC[k]}：最終取り込み ${ago(s.at)}`); if(days>7) tags.push(`${SVC[k]} ${days}日取込なし`); } });
   // 照合
   const accs=(ACC[key]||[]).map(n=>D.recon.find(r=>r.name===n)).filter(Boolean);
-  if(accs.length){ const bad=accs.filter(r=>!/一致/.test(r.status)); const m=closedMonth();
+  if(accs.length){ const bad=accs.filter(r=>!/^一致/.test(r.status)); const m=closedMonth();
     if(bad.length){ ng.push(`帳簿と一致していない口座：${bad.map(r=>r.name).join('、')}`); tags.push(`不一致の口座 ${bad.length}件`); }
     else ok.push(`${accs.length}件すべて ${m?ymLabel(m)+'末':''}まで資料と帳簿が一致`); }
   // 未処理の資料
@@ -979,7 +979,7 @@ function report(key){
 }
 function doneMonth(key){
   const accs=(ACC[key]||[]).map(n=>D.recon.find(r=>r.name===n)).filter(Boolean);
-  if(accs.length){ if(accs.some(r=>!/一致/.test(r.status))) return null; return accs.map(r=>r.asOf.slice(0,7)).sort()[0]; }
+  if(accs.length){ if(accs.some(r=>!/^一致/.test(r.status))) return null; return accs.map(r=>r.asOf.slice(0,7)).sort()[0]; }
   const c=D.months.filter(m=>/^締め済/.test(m.status||'')).map(m=>m.ym).sort(); return c.length?c[c.length-1]:null;
 }
 function nextYm(ym){ let [y,m]=ym.split('-').map(Number); m++; if(m>12){m=1;y++;} return y+'-'+String(m).padStart(2,'0'); }
@@ -1124,7 +1124,7 @@ V.item = () => {
       return `<tr><td>${SVC[k]}</td><td><span class="led ${svcOn(k)?'on':'off'}"><i></i>${svcOn(k)?'接続中':'未接続'}</span></td><td class="small">${ago(s&&s.at)}</td><td class="small">${det}</td></tr>`; }).join('')}</tbody></table></div>`:'';
   const accs=(ACC[it.key]||[]).map(n=>D.recon.find(x=>x.name===n)).filter(Boolean); const months=D.months.map(m=>m.ym);
   const grid = accs.length?`<div class="sect"><h3>処理状況（月ごとの照合）</h3><table class="grid"><thead><tr><th>口座</th>${months.map(ym=>`<th>${ymLabel(ym)}</th>`).join('')}<th class="r">残高</th></tr></thead><tbody>
-     ${accs.map(x=>{ const ok=/一致/.test(x.status)?x.asOf.slice(0,7):''; return `<tr><td>${esc(x.name.replace('（未払金）',''))}</td>${months.map(ym=>`<td>${ok&&ym<=ok?'<span class="dot ok" title="完了">✓</span>':'<span class="dot no" title="未完了"></span>'}</td>`).join('')}<td class="r num">${yen(x.balance)}</td></tr>`; }).join('')}</tbody></table><p class="small">✓ 完了（資料と帳簿の残高が一致）　○ 未完了</p></div>`:'';
+     ${accs.map(x=>{ const ok=/^一致/.test(x.status)?x.asOf.slice(0,7):''; return `<tr><td>${esc(x.name.replace('（未払金）',''))}</td>${months.map(ym=>`<td>${ok&&ym<=ok?'<span class="dot ok" title="完了">✓</span>':'<span class="dot no" title="未完了"></span>'}</td>`).join('')}<td class="r num">${yen(x.balance)}</td></tr>`; }).join('')}</tbody></table><p class="small">✓ 完了（資料と帳簿の残高が一致）　○ 未完了</p></div>`:'';
   const files=it.files.slice().sort((a,b)=>b.mtime-a.mtime); const bySub=it.subs.map(s=>({s,f:files.filter(x=>x.sub===s)})).filter(g=>g.f.length);
   const ents=D.entries.filter(e=>itemOf(e)===it.key).sort((a,b)=>b.date.localeCompare(a.date));
   const iss=D.issues.filter(x=>x.item===it.key).sort((a,b)=>(a.status==='解決済')-(b.status==='解決済')||b.createdAt.localeCompare(a.createdAt));
@@ -1179,7 +1179,7 @@ function GUESS_(){ if(IS_GZ()) return GZ_GUESS;
   return [add('bank',/通帳|入出金|残高証明|銀行|口座/i,D.banks), add('card',/カード|利用明細|statement/i,D.cards), add('loan',/返済|借入|融資|公庫|金銭消費|保証料/i,D.loans), ...GZ_GUESS.slice(3)]; }
 function SUBGUESS_(){ if(IS_GZ()) return GZ_SUBGUESS;
   const one=a=>(a||[]).map(x=>[x, nameRe([x])||/(?!)/]);
-  return {bank:one(D.banks), card:one(D.cards), loan:one(D.loans), pay:GZ_SUBGUESS.pay.filter(([l])=>l!=='車両')}; }
+  return {bank:one(D.banks), card:one(D.cards), loan:one(D.loans), pay:[]}; }   // 配布版：支払の細かい振り分けは決め打ちしない（GZ_SUBGUESS は空）
 function guess(name){
   const GUESS=GUESS_(), SUBGUESS=SUBGUESS_();
   const g=GUESS.find(([k,re])=>re.test(name)); const item=g?g[0]:'';
@@ -2248,7 +2248,7 @@ V.export = () => {
     <label>いつから<input type="date" id="exFrom" value="${esc(EXP.from)}"></label><label>いつまで<input type="date" id="exTo" value="${esc(EXP.to)}"></label></div>
     <p id="exSum">決裁済みの仕訳 ${slips}件（${EXP.lines.length}行）</p>
     <button class="btn primary" id="exGo" ${EXP.lines.length?'':'disabled'}>CSV を書き出す</button>
-    <p class="small">freee会計の形は、公式のひな形と照らし合わせてから足します。文字コードは UTF-8（BOM つき）です。</p></div>
+    ${CFG.soft()==='freee'||CFG.soft()==='other'?`<p class="su-msg" style="font-weight:400">${esc(SOFT_NAME[CFG.soft()])}の取り込み用の形には、まだ対応していません。いまは弥生会計とマネーフォワード クラウド会計の形だけ書き出せます。</p>`:''}<p class="small">文字コードは UTF-8（BOM つき）です。</p></div>
   <p id="exMsg" role="alert" style="color:var(--shu)">${esc(EXP.msg)}</p>`;
 };
 function bindExport(){

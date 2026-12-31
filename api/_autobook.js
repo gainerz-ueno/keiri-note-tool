@@ -49,7 +49,9 @@ export async function autobook(today) {
   const live = String(process.env.AUTOBOOK || '').toLowerCase() === 'on';
   const to = today, from = new Date(Date.parse(today) - 364 * 864e5).toISOString().slice(0, 10);
   // 1) 手本：明細から作った過去の仕訳
-  const js = await sbSelect('mf_journals', 'select=id,data&limit=100000');
+  // 全件を読む（1回の読み出しは5000件までなので、ページを送って最後まで）
+  const js = [];
+  for (let off = 0; ; off += 5000) { const r = await sbSelect('mf_journals', `select=id,data&order=id&limit=5000&offset=${off}`); js.push(...r); if (r.length < 5000) break; }
   const byTx = new Map();
   for (const r of js) { const d = typeof r.data === 'string' ? JSON.parse(r.data) : r.data; if (d && d.transaction_id) byTx.set(String(d.transaction_id), d); }
   const past = await transactions(from, to, null);
